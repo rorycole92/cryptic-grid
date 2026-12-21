@@ -306,6 +306,8 @@
         <label class="inline"><input type="checkbox" name="ctdark" ${custom.dark ? 'checked' : ''}> Dark theme (adapts puzzle clue colours)</label>
         <div class="ct-grid">${editable.map(([k, l]) => `<label><input type="color" data-ct="${k}" value="${toHex(custom[k])}"> ${l}</label>`).join('')}</div>
       </details>
+      <h3>Digit font</h3>
+      <div class="font-cards">${Object.entries(Settings.DIGIT_FONTS).map(([id, f]) => `<button class="font-card ${(s.digitFont || 'system') === id ? 'on' : ''}" data-font="${id}"><span class="fc-sample" style='font-family:${f.css}'>123</span><span class="fc-name">${f.name}</span></button>`).join('')}</div>
       <h3>Shading colours</h3>
       <p class="muted small">Click a colour to change it. Use the colour wheel for any colour.</p>
       <div class="palette">${s.palette.map((c, k) => `<button class="pal-slot" data-slot="${k}" style="background:${Settings.cssSwatch(c)}"><span>${k + 1}</span></button>`).join('')}</div>
@@ -330,6 +332,11 @@
         </ul></details>
       <div class="row end"><button class="link danger" data-act="reset-settings">Reset all settings</button></div>`, 'wide');
 
+    m.querySelectorAll('[data-font]').forEach(b => b.addEventListener('click', () => {
+      Settings.set('digitFont', b.dataset.font); Settings.applyTheme();
+      m.querySelectorAll('[data-font]').forEach(x => x.classList.toggle('on', x === b));
+      redrawAll();
+    }));
     m.querySelectorAll('[data-theme]').forEach(b => b.addEventListener('click', () => {
       Settings.set('theme', b.dataset.theme);
       m.querySelectorAll('[data-theme]').forEach(x => x.classList.toggle('on', x === b));

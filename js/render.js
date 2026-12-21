@@ -238,6 +238,40 @@
     return out + '</g>';
   }
 
+  // ---------- true centring of digits ----------
+  // Fonts place digits slightly off the middle of their line box, so the ink of each digit is
+  // measured once per font (canvas text metrics) and the text is positioned so the ink is centred.
+  const metricCache = {};
+  function digitFont() {
+    const f = getComputedStyle(document.documentElement).getPropertyValue('--digit-font').trim();
+    return f || 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  }
+  function glyph(ch, weight) {
+    const fam = digitFont(), key = fam + '|' + weight + '|' + ch;
+    if (metricCache[key]) return metricCache[key];
+    let g = { dx: 0, dy: 0.36 };
+    try {
+      const ctx = (glyph.cv || (glyph.cv = document.createElement('canvas'))).getContext('2d');
+      ctx.font = `${weight} 100px ${fam}`;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      const m = ctx.measureText(ch);
+      if (m.actualBoundingBoxAscent !== undefined && m.actualBoundingBoxAscent > 0) {
+        // ink spans x: [-left, right], y: [-ascent, descent] relative to the left baseline point
+        g = { dx: -(m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 200, dy: (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 200 };
+      }
+    } catch (e) { /* keep defaults */ }
+    return (metricCache[key] = g);
+  }
+  // <text> attributes that centre the ink of string s (font size fs) on (cx, cy).
+  function centred(s, cx, cy, fs, weight = 400) {
+    const str = String(s);
+    if (str.length === 1) { const g = glyph(str, weight); return `x="${(cx + g.dx * fs).toFixed(2)}" y="${(cy + g.dy * fs).toFixed(2)}"`; }
+    // several digits: centre horizontally by advance, vertically by the digits' common height
+    const g = glyph('0123456789', weight);
+    return `x="${cx}" y="${(cy + g.dy * fs).toFixed(2)}" text-anchor="middle"`;
+  }
+  function clearMetrics() { for (const k in metricCache) delete metricCache[k]; }
+
   // state: {cells:[{v,corner,centre,colours}], selected:Set, errors:Set, highlightDigit}
   function drawDynamic(board, state, opts) {
     const { model, layers } = board;
@@ -261,20 +295,19 @@
       }
       if (v) {
         const cls = given ? 'd-given' : (state.errors.has(i) ? 'd-user d-err' : 'd-user');
-        dig += `<text x="${cx}" y="${cy + 2}" class="${cls}" text-anchor="middle" dominant-baseline="central">${v}</text>`;
+        dig += `<text ${centred(v, cx, cy, 40, given ? 500 : 400)} class="${cls}">${v}</text>`;
       } else {
         if (cell.centre && cell.centre.length) {
           const s = cell.centre.join('');
           const fs = s.length <= 4 ? 17 : s.length <= 6 ? 14 : 11.5;
-          const body = hd && cell.centre.includes(hd) ? cell.centre.map(d => d === hd ? `<tspan class="d-mark-hl">${d}</tspan>` : d).join('') : s;
-          dig += `<text x="${cx}" y="${cy + 1}" class="d-centre" font-size="${fs}" text-anchor="middle" dominant-baseline="central">${body}</text>`;
+          dig += `<text ${centred(s, cx, cy, fs)} class="d-centre" font-size="${fs}">${s}</text>`;
         }
         if (cell.corner && cell.corner.length) {
           cell.corner.forEach((d, k) => {
             const lab = board.labelCells && board.labelCells.has(i), inCage = board.caged && board.caged.has(i);
             const pos = inCage ? (lab ? CORNER_POS_CAGE_LABEL : CORNER_POS_CAGE) : (lab ? CORNER_POS_LABEL : CORNER_POS);
             const [pr, pcx] = pos[k] || pos[pos.length - 1];
-            dig += `<text x="${x + pcx * CS}" y="${y + pr * CS + 1}" class="d-corner${inCage ? ' d-corner-cage' : ''}${d === hd ? ' d-mark-hl' : ''}" text-anchor="middle" dominant-baseline="central">${d}</text>`;
+            dig += `<text ${centred(d, x + pcx * CS, y + pr * CS, inCage ? 15 : 16.5)} class="d-corner${inCage ? ' d-corner-cage' : ''}">${d}</text>`;
           });
         }
       }
@@ -303,7 +336,7 @@
   function thumbnail(model) {
     const st = staticSvg(model);
     let dig = '';
-    model.givens.forEach((v, i) => { if (v) dig += `<text x="${X(i % model.cols) + CS / 2}" y="${Y(Math.floor(i / model.cols)) + CS / 2 + 2}" class="d-given" text-anchor="middle" dominant-baseline="central">${v}</text>`; });
+    model.givens.forEach((v, i) => { if (v) dig += `<text ${centred(v, X(i % model.cols) + CS / 2, Y(Math.floor(i / model.cols)) + CS / 2, 40, 500)} class="d-given">${v}</text>`; });
     return `<svg viewBox="${viewBox(model, 0.08)}" xmlns="${NS}">${paper(model)}${st.under}${st.above}${st.grid}${st.cages}${st.over}${dig}</svg>`;
   }
 
@@ -336,5 +369,5 @@
     return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${opacity}"/>`).join('')}</linearGradient>`;
   }
 
-  window.Render = { CS, shade, metalGradient, createBoard, drawDynamic, thumbnail, cellFromEvent, setTheme, parseColor };
+  window.Render = { CS, clearMetrics, shade, metalGradient, createBoard, drawDynamic, thumbnail, cellFromEvent, setTheme, parseColor };
 })();

@@ -125,13 +125,12 @@ a { color: var(--accent); }
 .src { font-size: 13px; }
 
 /* board text */
-.d-given { font-size: 40px; fill: var(--given); font-family: var(--font); font-weight: 500; }
-.d-user { font-size: 40px; fill: var(--digit); font-family: var(--font); }
+.d-given { font-size: 40px; fill: var(--given); font-family: var(--digit-font, var(--font)); font-weight: 500; }
+.d-user { font-size: 40px; fill: var(--digit); font-family: var(--digit-font, var(--font)); }
 .d-err { fill: var(--error); }
-.d-centre { fill: var(--pencil); font-family: var(--font); }
-.d-corner { font-size: 16.5px; fill: var(--pencil); font-family: var(--font); }
+.d-centre { fill: var(--pencil); font-family: var(--digit-font, var(--font)); }
+.d-corner { font-size: 16.5px; fill: var(--pencil); font-family: var(--digit-font, var(--font)); }
 .d-corner-cage { font-size: 15px; }
-.d-mark-hl { fill: var(--hl-mark); font-weight: 700; }
 .clue-text, .cage-text { font-family: var(--font); }
 .err-glow { animation: glow 1.8s ease-in-out infinite; }
 @keyframes glow { 0%, 100% { opacity: .45; } 50% { opacity: .85; } }
@@ -219,6 +218,12 @@ input[type=color] { width: 34px; height: 28px; border: 0; padding: 0; background
   .ctitle { font-size: 14px; }
 }
 
+/* digit font picker */
+.font-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.font-card { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; border-radius: 10px; border: 2px solid transparent; background: var(--panel2, var(--panel)); color: var(--text); }
+.font-card.on { border-color: var(--accent); }
+.font-card .fc-sample { font-size: 26px; line-height: 1.1; color: var(--digit); }
+.font-card .fc-name { font-size: 12px; color: var(--muted); }
 /* killer cage combinations */
 .cage-help { background: var(--panel); border-radius: 12px; box-shadow: var(--shadow); padding: 10px 12px; }
 .cage-help[hidden] { display: none; }

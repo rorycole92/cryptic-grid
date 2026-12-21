@@ -64,6 +64,16 @@
       ['Gunmetal', '#6b7078'], ['Emerald', '#2e8b57'], ['Sapphire', '#2f5fa7'], ['Ruby', '#a8233a'], ['Amethyst', '#8a5fbf']]
       .map(([n, b]) => [n, [0.6, 0.4, 0.2, 0, -0.2, -0.38, -0.55].map(t => 'metal:' + mixHex(b, t))]) },
   };
+  // Font choices for the digits in the grid (system fonts only, so they work offline).
+  const DIGIT_FONTS = {
+    system: { name: 'Standard', css: 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' },
+    rounded: { name: 'Rounded', css: 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Varela Round", "Nunito", system-ui, sans-serif' },
+    serif: { name: 'Serif', css: 'ui-serif, "New York", Georgia, Cambria, "Times New Roman", serif' },
+    classic: { name: 'Classic', css: 'Palatino, "Palatino Linotype", "Book Antiqua", "URW Palladio L", Georgia, serif' },
+    geometric: { name: 'Geometric', css: '"Avenir Next", Avenir, "Century Gothic", Futura, "Trebuchet MS", sans-serif' },
+    mono: { name: 'Typewriter', css: 'ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace' },
+    hand: { name: 'Handwritten', css: '"Bradley Hand", "Segoe Print", "Chalkboard SE", "Comic Sans MS", "Comic Neue", cursive' },
+  };
   const isMetal = c => typeof c === 'string' && c.startsWith('metal:');
   const baseHex = c => isMetal(c) ? c.slice(6) : c;
   // CSS background for showing a palette colour on buttons and swatches.
@@ -83,6 +93,7 @@
     highlightPeers: false,
     autoRemoveMarks: true,
     cageHelper: true,
+    digitFont: 'system',
     showTimer: true,
     startMode: 'smart',
   };
@@ -113,6 +124,8 @@
     root.setProperty('--same-digit', t.dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)');
     root.setProperty('--peer', t.dark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)');
     document.documentElement.classList.toggle('theme-dark', !!t.dark);
+    root.setProperty('--digit-font', (DIGIT_FONTS[settings.digitFont] || DIGIT_FONTS.system).css);
+    if (window.Render && window.Render.clearMetrics) window.Render.clearMetrics();
     window.Render.setTheme({ dark: !!t.dark, paper: hexToRgb(t.paper), ink: hexToRgb(t.ink) });
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', t.bg);
   }
@@ -131,7 +144,7 @@
   }
 
   window.Settings = {
-    THEMES, SWATCH_SETS, DEFAULT_PALETTE, get: () => settings, set, save, applyTheme, currentTheme, gridPalette, gridDefs, cssSwatch, isMetal, baseHex,
+    THEMES, SWATCH_SETS, DIGIT_FONTS, DEFAULT_PALETTE, get: () => settings, set, save, applyTheme, currentTheme, gridPalette, gridDefs, cssSwatch, isMetal, baseHex,
     onChange: f => listeners.push(f),
     reset() { settings = Object.assign({}, DEFAULTS, { palette: DEFAULT_PALETTE.slice() }); applyTheme(); save(); },
   };
