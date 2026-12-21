@@ -111,7 +111,7 @@
   function cage(cg, model) {
     const set = new Set(cg.cells.map(([r, c]) => r + ',' + c));
     const inC = (r, c) => set.has(r + ',' + c);
-    const d = 0.09 * CS;
+    const d = 0.065 * CS;
     let segs = '';
     const dirs = [[-1, 0], [0, 1], [1, 0], [0, -1]];
     for (const [r, c] of cg.cells) {
@@ -222,7 +222,7 @@
   const CORNER_POS = [[0.2, 0.2], [0.2, 0.8], [0.8, 0.2], [0.8, 0.8], [0.2, 0.5], [0.8, 0.5], [0.5, 0.2], [0.5, 0.8], [0.5, 0.5]];
   const CORNER_POS_LABEL = CORNER_POS.slice(1).concat([[0.5, 0.5]]);
   // Inside a killer cage the dashed outline runs near the cell edge, so corner marks sit further in.
-  const pull = ([r, c]) => [0.5 + (r - 0.5) * 0.77, 0.5 + (c - 0.5) * 0.77];
+  const pull = ([r, c]) => [0.5 + (r - 0.5) * 0.73, 0.5 + (c - 0.5) * 0.73];
   const CORNER_POS_CAGE = CORNER_POS.map(pull), CORNER_POS_CAGE_LABEL = CORNER_POS_LABEL.map(pull);
 
   function pie(cx, cy, colours) {
