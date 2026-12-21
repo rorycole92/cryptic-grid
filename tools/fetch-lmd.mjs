@@ -10,6 +10,7 @@ import { execFileSync, execFile } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
+import { solve as solveGrid } from './solver.mjs';
 const require = createRequire(import.meta.url);
 globalThis.window = globalThis;
 require('../js/vendor/sudokupad-format.js');
@@ -21,6 +22,10 @@ const args = process.argv.slice(2);
 const opt = (name, d) => { const k = args.indexOf(name); if (k < 0) return d; const v = args[k + 1]; args.splice(k, 2); return Number(v); };
 const MIN_RATING = opt('--min-rating', 75), MIN_SOLVES = opt('--min-solves', 20);
 const TARGET = opt('--target', 500), MAX_MINUTES = opt('--max-minutes', 120), WORKERS = opt('--workers', 3);
+const sopt = (name, d) => { const k = args.indexOf(name); if (k < 0) return d; const v = args[k + 1]; args.splice(k, 2); return v; };
+const TAG = sopt('--tag', 'Sudoku');                      // LMD label to search, e.g. Kropki
+const ONLY = sopt('--only', '').split(',').map(x => x.trim()).filter(Boolean); // keep only puzzles whose types are all in this list
+const TITLE = sopt('--title', '');                        // only check listing titles matching this regex
 const BULK = args.includes('--bulk'); if (BULK) args.splice(args.indexOf('--bulk'), 1);
 const authors = args;
 console.log('Allowed rule types: ' + globalThis.ALLOWED_TYPES.join(', '));
@@ -96,6 +101,52 @@ const describe = (types, model, pageRules) => {
   return bad.join(', ') + (bad.includes('Other') && odd ? ` – "${odd.slice(0, 70)}"` : '');
 };
 
+// For a plain 9x9 kropki / XV puzzle with no stored solution: read the dots, X and V clues and
+// solve it. Returns the 81-digit solution only when it is unique (which also confirms the clues
+// were read correctly), otherwise null.
+function solveDots(m, types) {
+  if (!types.every(t => ['Kropki', 'Full Kropki', 'XV', 'Full XV'].includes(t))) return null;
+  if (m.rows !== 9 || m.cols !== 9 || m.size !== 9 || m.playable.some(p => !p) || types.includes('Irregular')) return null;
+  const pairs = new Map(), near = (a, b) => Math.abs(a - b) < 0.08;
+  for (const o of [...m.underlays, ...m.overlays]) {
+    if (!o.center) continue;
+    const [r, c] = o.center, rI = near(r, Math.round(r)), cI = near(c, Math.round(c));
+    const rH = near(r - Math.floor(r), 0.5), cH = near(c - Math.floor(c), 0.5);
+    let a, b;
+    if (rI && cH) { a = (Math.round(r) - 1) * 9 + Math.floor(c); b = Math.round(r) * 9 + Math.floor(c); }
+    else if (cI && rH) { a = Math.floor(r) * 9 + Math.round(c) - 1; b = Math.floor(r) * 9 + Math.round(c); }
+    else continue;
+    if (a < 0 || b > 80) continue;
+    const key = a + ':' + b, txt = String(o.text ?? '').trim().toUpperCase();
+    let kind = null;
+    if (txt === 'X' || txt === 'V') kind = txt;
+    else if (txt) return null;                       // other edge text: not a plain kropki/XV puzzle
+    else if (o.rounded && (o.width || 0) <= 0.5) {
+      const hex = String(o.backgroundColor || '').replace('#', '');
+      if (!/^[0-9a-f]{6}/i.test(hex)) continue;
+      const [R, G, B] = [0, 2, 4].map(k => parseInt(hex.slice(k, k + 2), 16));
+      const max = Math.max(R, G, B), min = Math.min(R, G, B), l = (max + min) / 510;
+      if (max - min > 40) return null;               // coloured dot: some other rule
+      kind = l < 0.35 ? 'black' : l > 0.8 ? 'white' : null;
+      if (!kind) return null;                        // grey dot: ambiguous rule
+    } else continue;
+    if (pairs.has(key) && pairs.get(key) !== kind) { if (kind === 'X' || kind === 'V') pairs.set(key, kind); continue; }
+    pairs.set(key, kind);
+  }
+  if (!pairs.size) return null;
+  const cons = [...pairs].map(([k, kind]) => { const [a, b] = k.split(':').map(Number); return { type: 'pair', a, b, kind }; });
+  const fullK = types.includes('Full Kropki'), fullX = types.includes('Full XV');
+  if (fullK || fullX) for (let i = 0; i < 81; i++) for (const j of [i + 1, i + 9]) {
+    if (j > 80 || (j === i + 1 && i % 9 === 8)) continue;
+    const kind = pairs.get(i + ':' + j);
+    if (fullK && kind !== 'white' && kind !== 'black') cons.push({ type: 'pair', a: i, b: j, kind: 'noDot' });
+    if (fullX && kind !== 'X' && kind !== 'V') cons.push({ type: 'pair', a: i, b: j, kind: 'noXV' });
+  }
+  const givens = m.givens.map(v => +v || 0);
+  const res = solveGrid(givens, cons, { limit: 2, maxNodes: 3e6 });
+  return res.count === 1 && !res.aborted ? res.solutions[0].join('') : null;
+}
+
 // Fetch one LMD puzzle page and import it if it meets the rules. Returns 'imported' or a skip reason.
 async function importOne(item) {
   const page = await readPage(item.lmdId);
@@ -116,12 +167,18 @@ async function importOne(item) {
   const pageRules = noRules ? page.rules : '';
   const types = classify(chosen.model, item.title, pageRules);
   if (!Format.isAllowed(types)) { byId.delete(id); console.log(tag + ' - skipped (rules: ' + describe(types, chosen.model, pageRules) + ')'); return 'rules'; }
-  if (!chosen.model.solution || !chosen.model.solution.some(Boolean)) { console.log(tag + ' - skipped (no solution in the puzzle data)'); return 'nosolution'; }
+  if (ONLY.length && !types.every(t => ONLY.includes(t))) { console.log(tag + ' - skipped (not only ' + ONLY.join('/') + ': ' + types.join(', ') + ')'); return 'notonly'; }
+  let solution;
+  if (!chosen.model.solution || !chosen.model.solution.some(Boolean)) {
+    solution = solveDots(chosen.model, types);
+    if (!solution) { console.log(tag + ' - skipped (no solution in the puzzle data)'); return 'nosolution'; }
+  }
   byId.set(id, {
     id, title: item.title, author: item.by.replace(/!$/, ''), types,
     ...(noRules && page.rules ? { rules: page.rules } : {}),
     difficulty: page.difficulty, rating: page.rating, solves: page.solves, published: item.date,
     source: `https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=${item.lmdId}`, data: chosen.data,
+    ...(solution ? { solution } : {}),
   });
   console.log(tag + ' - imported (' + types.join(', ') + ')');
   return 'imported';
@@ -134,15 +191,15 @@ for (const author of authors) {
 }
 
 // ---- Bulk mode: every sudoku on LMD rated above MIN_RATING with at least MIN_SOLVES solves ----
-const CACHE = new URL('./.lmd-listing.json', import.meta.url);
+const CACHE = new URL(`./.lmd-listing${TAG === 'Sudoku' ? '' : '-' + TAG.toLowerCase()}.json`, import.meta.url);
 async function listing() {
   if (existsSync(CACHE)) { const c = JSON.parse(readFileSync(CACHE, 'utf8')); if (Date.now() - c.at < 7 * 864e5) return c.rows; }
   const base = 'https://logic-masters.de/Raetselportal/Suche/erweitert.php?suchen=Suchen&skname=x&suchtext=' +
-    `&suchbewvergl=gr&suchbew=${MIN_RATING}&suchazvergl=grgl&suchaz=${MIN_SOLVES}&sort=schoen&suchdif=egal&suchdifaut=egal&suchlabelop=and&label_plus=Sudoku`;
+    `&suchbewvergl=gr&suchbew=${MIN_RATING}&suchazvergl=grgl&suchaz=${MIN_SOLVES}&sort=schoen&suchdif=egal&suchdifaut=egal&suchlabelop=and&label_plus=${encodeURIComponent(TAG)}`;
   const rowRe = /zeigen\.php\?id=([0-9A-Z]+)">([\s\S]*?)<\/a>(?:<br>|\s)*<span[^>]*>von ([\s\S]*?)\(am ([^)]*)\)<\/span><td align="center">(\d+)<td align="center">(?:<img[^>]*alt="(\d)"[^>]*>)?(?:<br>)?(?:<span[^>]*>(\d+)&nbsp;%)?/g;
   const first = await curlA(base);
   const total = +((first.match(/Es wurden (\d+) Eintr/) || [])[1] || 0);
-  console.log(`LMD listing: ${total} sudoku puzzles match the rating/solves rules`);
+  console.log(`LMD listing (${TAG}): ${total} puzzles match the rating/solves rules`);
   const rows = new Map(), starts = []; for (let st = 0; st < total; st += 20) starts.push(st);
   const parse = html => { let m; rowRe.lastIndex = 0; while ((m = rowRe.exec(html))) rows.set(m[1], { lmdId: m[1], title: unescape(m[2].replace(/<[^>]+>/g, '')).trim(), by: unescape(m[3].replace(/<[^>]+>/g, '')).trim(), date: m[4], solves: +m[5], level: m[6] ? +m[6] : null, rating: m[7] ? +m[7] : null }); };
   parse(first); starts.shift();
@@ -163,7 +220,7 @@ if (BULK) {
   const t0 = Date.now();
   const rows = await listing();
   const fresh = rows.filter(r => !byId.has('lmd-' + r.lmdId) && (r.rating ?? 100) > MIN_RATING && r.solves >= MIN_SOLVES);
-  const skipped = fresh.filter(r => TITLE_SKIP.test(r.title));
+  const skipped = fresh.filter(r => TITLE_SKIP.test(r.title) || (TITLE && !new RegExp(TITLE, 'i').test(r.title)));
   const queue = fresh.filter(r => !skipped.includes(r))
     .sort((a, b) => (TITLE_LIKE.test(b.title) - TITLE_LIKE.test(a.title)) || (b.rating - a.rating) || (b.solves - a.solves));
   console.log(`${rows.length} listed, ${fresh.length} new, ${skipped.length} skipped by title, ${queue.length} to check (target ${TARGET} imports)`);

@@ -10,7 +10,7 @@ A local website for solving variant ("cryptic") sudoku, for personal use. No ser
 
 ## What's included
 
-- **About 300 puzzles from Logic Masters Deutschland** by over 100 creators (clover included), rated above 75% with at least 20 solves and using only the allowed rule types (`js/puzzles-lmd.js`).
+- **About 350 puzzles from Logic Masters Deutschland** by over 100 creators (clover included), including about 60 that use only kropki dots and/or XV. All are rated above 75% with at least 20 solves (used only to pick good puzzles; solve counts aren't shown) and using only the allowed rule types (`js/puzzles-lmd.js`).
 - **10 generated sample puzzles** (kropki, XV, killer, little killer, thermo, arrow and combinations), each checked by a solver to have exactly one solution (`js/puzzles-builtin.js`). Their difficulty stars are rough estimates.
 
 ## Allowed rule types
@@ -53,10 +53,11 @@ Eight preset themes (four light, four dark), a custom theme editor, nine shading
   ```
   node tools/fetch-lmd.mjs clover "another creator" --min-rating 75 --min-solves 20
   node tools/fetch-lmd.mjs --bulk --target 200     # add up to 200 more from all of LMD
+  node tools/fetch-lmd.mjs --bulk --tag Kropki --only "Kropki,Full Kropki,XV,Full XV" --target 50   # kropki/XV-only puzzles
   node tools/fetch-lmd.mjs                         # re-check saved puzzles against the rules
   ```
 
-  This merges the results into `js/puzzles-lmd.js`, including rating, solves, difficulty and a link to the puzzle page. Puzzles that only have a Penpa link are skipped, because Penpa isn't supported. Rule types are guessed from the rules text, and any types you edit in the file are kept on later runs.
+  This merges the results into `js/puzzles-lmd.js`, including rating, difficulty and a link to the puzzle page. Puzzles that only have a Penpa link are skipped, because Penpa isn't supported. Plain kropki/XV puzzles without a stored solution are solved by the importer and kept only if the solution is unique. Rule types are guessed from the rules text, and any types you edit in the file are kept on later runs.
 
 ## Limitations
 

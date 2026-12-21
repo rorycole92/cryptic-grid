@@ -35,8 +35,9 @@
   }
 
   // ---------- filters ----------
-  const defaultFilters = () => ({ q: '', authors: [], types: [], match: 'any', diffs: [], status: 'all', minRating: 0, minSolves: 0, sort: 'rating' });
+  const defaultFilters = () => ({ q: '', authors: [], types: [], match: 'any', diffs: [], status: 'all', minRating: 0, sort: 'rating' });
   let filters = Object.assign(defaultFilters(), readJSON(FILTER_KEY, {}));
+  delete filters.minSolves; if (filters.sort === 'solves') filters.sort = 'rating'; // solves are no longer shown or filtered
   const saveFilters = () => put(FILTER_KEY, JSON.stringify(filters));
 
   function applyFilters(list) {
@@ -57,12 +58,10 @@
       if (filters.status === 'progress' && st !== 'progress') return false;
       if (filters.status === 'new' && st !== 'new') return false;
       if (filters.minRating && (p.rating == null || p.rating < filters.minRating)) return false;
-      if (filters.minSolves && (p.solves == null || p.solves < filters.minSolves)) return false;
       return true;
     });
     const by = {
       rating: (a, b) => (b.rating ?? -1) - (a.rating ?? -1) || (b.solves ?? 0) - (a.solves ?? 0),
-      solves: (a, b) => (b.solves ?? -1) - (a.solves ?? -1),
       easy: (a, b) => (a.difficulty || 0) - (b.difficulty || 0),
       hard: (a, b) => (b.difficulty || 0) - (a.difficulty || 0),
       newest: (a, b) => (b.published || b.added || 0) > (a.published || a.added || 0) ? 1 : -1,
@@ -96,7 +95,7 @@
             <button class="link" data-act="clear-authors">Clear</button></div>
           </details>
           <select class="status">${[['all', 'All puzzles'], ['new', 'Not started'], ['progress', 'In progress'], ['unsolved', 'Not solved'], ['solved', 'Solved']].map(([v, l]) => `<option value="${v}" ${filters.status === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
-          <select class="sort">${[['rating', 'Highest rated'], ['solves', 'Most solved'], ['easy', 'Easiest first'], ['hard', 'Hardest first'], ['newest', 'Newest'], ['title', 'Title A–Z']].map(([v, l]) => `<option value="${v}" ${filters.sort === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+          <select class="sort">${[['rating', 'Highest rated'], ['easy', 'Easiest first'], ['hard', 'Hardest first'], ['newest', 'Newest'], ['title', 'Title A–Z']].map(([v, l]) => `<option value="${v}" ${filters.sort === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
         </div>
         <div class="frow types-row">
           <span class="flabel">Rules</span>
@@ -109,8 +108,6 @@
           ${[1, 2, 3, 4, 5].map(d => `<button class="chip diff ${filters.diffs.includes(d) ? 'on' : ''}" data-diff="${d}" title="${DIFF_LABEL[d]}">${'&#9733;'.repeat(d)}</button>`).join('')}
           <span class="flabel">Rating</span>
           <select class="minrating">${[0, 75, 80, 85, 90, 95].map(v => `<option value="${v}" ${filters.minRating === v ? 'selected' : ''}>${v ? '≥ ' + v + '%' : 'Any'}</option>`).join('')}</select>
-          <span class="flabel">Solves</span>
-          <select class="minsolves">${[0, 20, 50, 100, 200].map(v => `<option value="${v}" ${filters.minSolves === v ? 'selected' : ''}>${v ? '≥ ' + v : 'Any'}</option>`).join('')}</select>
           <div class="grow"></div>
           <button class="link" data-act="reset-filters">Reset filters</button>
         </div>
@@ -123,7 +120,6 @@
     $('.status', view).addEventListener('change', e => { filters.status = e.target.value; rerender(); });
     $('.sort', view).addEventListener('change', e => { filters.sort = e.target.value; rerender(); });
     $('.minrating', view).addEventListener('change', e => { filters.minRating = +e.target.value; rerender(); });
-    $('.minsolves', view).addEventListener('change', e => { filters.minSolves = +e.target.value; rerender(); });
     view.querySelectorAll('[data-type]').forEach(b => b.addEventListener('click', () => { toggle(filters.types, b.dataset.type); rerender(); }));
     view.querySelectorAll('[data-diff]').forEach(b => b.addEventListener('click', () => { toggle(filters.diffs, +b.dataset.diff); rerender(); }));
     view.querySelectorAll('[data-match]').forEach(b => b.addEventListener('click', () => { filters.match = b.dataset.match; rerender(); }));
@@ -164,7 +160,6 @@
           <div class="cmeta">
             ${d ? `<span class="stars" title="${DIFF_LABEL[d] || ''}">${'&#9733;'.repeat(d)}<span class="dim">${'&#9733;'.repeat(5 - d)}</span></span>` : '<span class="muted">No difficulty</span>'}
             ${p.rating != null ? `<span title="Rating">&#128077; ${Math.round(p.rating)}%</span>` : ''}
-            ${p.solves != null ? `<span title="Solves">${p.solves} solves</span>` : ''}
           </div>
           <div class="cfoot">${st}${pr.bestTime && pr.solved ? `<span class="muted">${fmt(pr.bestTime)}</span>` : ''}<span class="grow"></span>
             ${p.origin === 'imported' ? `<button class="link danger" data-del="${esc(p.id)}" title="Remove from library">Remove</button>` : ''}
@@ -215,7 +210,7 @@
             <datalist id="author-options">${[...new Set(allPuzzles().map(p => p.author))].map(a => `<option value="${esc(a)}">`).join('')}</datalist>
             <label>Difficulty <select name="difficulty">${[0, 1, 2, 3, 4, 5].map(d => `<option value="${d}">${d ? '★'.repeat(d) + ' ' + DIFF_LABEL[d] : 'Not set'}</option>`).join('')}</select></label>
             <div class="two"><label>Rating % <input name="rating" type="number" min="0" max="100" placeholder="e.g. 92"></label>
-            <label>Solves <input name="solves" type="number" min="0" placeholder="e.g. 150"></label></div>
+</div>
             <label>Puzzle page URL <input name="source" placeholder="https://logic-masters.de/…"></label>
           </div>
         </div>
@@ -264,7 +259,7 @@
         id: 'imp-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
         title: f('title') || loaded.model.title, author: f('author') || loaded.model.author,
         types: [...m.querySelectorAll('[data-t].on')].map(b => b.dataset.t),
-        difficulty: +f('difficulty') || null, rating: f('rating') === '' ? null : +f('rating'), solves: f('solves') === '' ? null : +f('solves'),
+        difficulty: +f('difficulty') || null, rating: f('rating') === '' ? null : +f('rating'), 
         source: f('source'), data: loaded.data, added: new Date().toISOString(),
       };
       store.saveImported([entry, ...store.imported()]);
