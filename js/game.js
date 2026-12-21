@@ -297,7 +297,7 @@
         for (let j = 0; j < rows * cols; j++) if (G.model.playable[j] && (Math.floor(j / cols) === r || j % cols === c || regionOf[j] === regionOf[i])) peers.add(j);
       }
     }
-    Render.drawDynamic(G.board, { cells: G.cells, selected: G.selected, errors: G.errors }, { palette: Settings.gridPalette(), highlightDigit, peers });
+    Render.drawDynamic(G.board, { cells: G.cells, selected: G.selected, errors: G.errors }, { palette: Settings.gridPalette(), defs: Settings.gridDefs(), highlightDigit, peers });
     refreshControls();
     if (checkDone && !G.solved && isFull()) check(false);
   }
@@ -313,7 +313,7 @@
     const pal = Settings.get().palette;
     G.root.querySelectorAll('.key[data-digit]').forEach(b => {
       const k = +b.dataset.digit - 1;
-      b.querySelector('.kc').style.background = resolved === 'colour' ? pal[k] : '';
+      b.querySelector('.kc').style.background = resolved === 'colour' ? Settings.cssSwatch(pal[k]) : '';
     });
     G.root.querySelector('[data-act="undo"]').disabled = !G.history.length;
     G.root.querySelector('[data-act="redo"]').disabled = !G.future.length;

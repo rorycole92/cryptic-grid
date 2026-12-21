@@ -181,6 +181,7 @@
     const st = staticSvg(model);
     svg.setAttribute('viewBox', viewBox(model));
     svg.innerHTML = `
+      <defs class="l-paldefs"></defs>
       <defs>
         <filter id="err-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter>
       </defs>
@@ -195,7 +196,7 @@
       <g class="l-over">${st.over}</g>
       <g class="l-digits"></g>`;
     const L = name => svg.querySelector('.l-' + name);
-    return { svg, model, layers: { colours: L('colours'), select: L('select'), errors: L('errors'), digits: L('digits') } };
+    return { svg, model, layers: { paldefs: L('paldefs'), colours: L('colours'), select: L('select'), errors: L('errors'), digits: L('digits') } };
   }
 
   // Corner-mark positions (CtC order): TL, TR, BL, BR, T, B, L, R, then centre-ish.
@@ -261,6 +262,7 @@
       if (c === cols - 1 || !s.has(i + 1)) outline += `M${x + CS - inset},${y}V${y + CS}`;
     });
     if (outline) sel += `<path d="${outline}" stroke="var(--select-edge)" stroke-width="6" fill="none"/>`;
+    if (layers.paldefs.dataset.v !== (opts.defs || '')) { layers.paldefs.innerHTML = opts.defs || ''; layers.paldefs.dataset.v = opts.defs || ''; }
     layers.colours.innerHTML = col;
     layers.select.innerHTML = sel;
     layers.errors.innerHTML = err;
@@ -291,5 +293,18 @@
 
   function setTheme(ctx) { themeCtx = ctx; }
 
-  window.Render = { CS, createBoard, drawDynamic, thumbnail, cellFromEvent, setTheme, parseColor };
+  // Lighten (amt > 0) or darken (amt < 0) a hex colour, returned as hex.
+  function shade(hex, amt) {
+    const p = parseColor(hex); if (!p) return hex;
+    let [h, s, l] = rgbToHsl(p.r, p.g, p.b);
+    l = Math.max(0, Math.min(1, l + amt));
+    return '#' + hslToRgb(h, s, l).map(x => Math.round(x).toString(16).padStart(2, '0')).join('');
+  }
+  // Diagonal sheen used for metallic shading colours.
+  function metalGradient(id, hex, opacity) {
+    const stops = [[0, shade(hex, 0.32)], [0.38, hex], [0.52, shade(hex, -0.22)], [0.66, hex], [1, shade(hex, 0.25)]];
+    return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${opacity}"/>`).join('')}</linearGradient>`;
+  }
+
+  window.Render = { CS, shade, metalGradient, createBoard, drawDynamic, thumbnail, cellFromEvent, setTheme, parseColor };
 })();

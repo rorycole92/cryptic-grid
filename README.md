@@ -30,7 +30,7 @@ A local website for solving variant ("cryptic") sudoku, for personal use. No ser
 
 ## Settings (⚙)
 
-Eight preset themes (four light, four dark), a custom theme editor, nine shading colours (48 swatches plus a colour wheel), shading strength, and solving options.
+Eight preset themes (four light, four dark), a custom theme editor, nine shading colours (picked from Classic, Pastel, Neon and Metallic tabs, or any colour from the colour wheel; metallic colours shade with a sheen), shading strength, and solving options.
 
 ## Adding puzzles
 

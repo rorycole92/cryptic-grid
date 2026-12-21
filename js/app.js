@@ -294,10 +294,13 @@
       </details>
       <h3>Shading colours</h3>
       <p class="muted small">Click a colour to change it. Use the colour wheel for any colour.</p>
-      <div class="palette">${s.palette.map((c, k) => `<button class="pal-slot" data-slot="${k}" style="background:${c}"><span>${k + 1}</span></button>`).join('')}</div>
+      <div class="palette">${s.palette.map((c, k) => `<button class="pal-slot" data-slot="${k}" style="background:${Settings.cssSwatch(c)}"><span>${k + 1}</span></button>`).join('')}</div>
       <div class="pal-editor" hidden>
-        <div class="swatches">${Settings.SWATCHES.map(c => `<button class="sw" data-sw="${c}" style="background:${c}" title="${c}"></button>`).join('')}</div>
-        <div class="row"><label class="wheel">Colour wheel <input type="color" class="pal-wheel"></label><input class="pal-hex" placeholder="#hex" size="9"><button class="link" data-act="pal-reset">Reset all shading colours</button></div>
+        <div class="pal-head"><span class="pal-editing"></span><div class="seg pal-tabs">${Object.entries(Settings.SWATCH_SETS).map(([id, set]) => `<button data-tab="${id}">${set.name}</button>`).join('')}</div></div>
+        ${Object.entries(Settings.SWATCH_SETS).map(([id, set]) => `<div class="sw-panel" data-panel="${id}" hidden>${set.rows
+          ? set.rows.map(([name, cs]) => `<div class="sw-row"><span class="sw-label">${name}</span><div class="sw-line">${cs.map(c => `<button class="sw" data-sw="${c}" data-name="${name}" style="background:${c}" title="${name} ${c}"></button>`).join('')}</div></div>`).join('')
+          : `<div class="sw-named">${set.named.map(([name, c]) => `<button class="swn" data-sw="${c}" data-name="${name}" title="${name}"><i style="background:${Settings.cssSwatch(c)}"></i><span>${name}</span></button>`).join('')}</div>`}</div>`).join('')}
+        <div class="pal-foot"><label class="wheel">Any colour <input type="color" class="pal-wheel"></label><input class="pal-hex" placeholder="#hex" size="9"><span class="grow"></span><button class="link" data-act="pal-reset">Reset all shading colours</button></div>
       </div>
       <label class="slider">Shading strength <input type="range" min="0.3" max="1" step="0.05" name="colourOpacity" value="${s.colourOpacity}"></label>
       <h3>Solving</h3>
@@ -334,18 +337,32 @@
 
     let slot = -1;
     const editor = $('.pal-editor', m);
+    const showTab = id => {
+      m.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
+      m.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== id; });
+    };
+    const tabFor = c => Settings.isMetal(c) ? 'metallic' : (Object.entries(Settings.SWATCH_SETS).find(([, set]) => (set.named || []).some(([, x]) => x === c)) || ['classic'])[0];
+    const syncEditor = () => {
+      const c = Settings.get().palette[slot];
+      $('.pal-wheel', m).value = toHex(Settings.baseHex(c)); $('.pal-hex', m).value = Settings.baseHex(c);
+      m.querySelectorAll('[data-sw]').forEach(b => b.classList.toggle('on', b.dataset.sw === c));
+      const named = m.querySelector(`[data-sw="${c}"]`);
+      $('.pal-editing', m).textContent = `Colour ${slot + 1}` + (named && named.dataset.name ? ` · ${named.dataset.name}` : '');
+    };
     const setSlot = c => {
       if (slot < 0) return;
       const pal = Settings.get().palette.slice(); pal[slot] = c; Settings.set('palette', pal);
-      m.querySelector(`[data-slot="${slot}"]`).style.background = c;
-      $('.pal-wheel', m).value = toHex(c); $('.pal-hex', m).value = c;
+      m.querySelector(`[data-slot="${slot}"]`).style.background = Settings.cssSwatch(c);
+      syncEditor();
       redrawAll();
     };
     m.querySelectorAll('[data-slot]').forEach(b => b.addEventListener('click', () => {
       slot = +b.dataset.slot; editor.hidden = false;
       m.querySelectorAll('[data-slot]').forEach(x => x.classList.toggle('on', x === b));
-      const c = Settings.get().palette[slot]; $('.pal-wheel', m).value = toHex(c); $('.pal-hex', m).value = c;
+      showTab(tabFor(Settings.get().palette[slot]));
+      syncEditor();
     }));
+    m.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
     m.querySelectorAll('[data-sw]').forEach(b => b.addEventListener('click', () => setSlot(b.dataset.sw)));
     $('.pal-wheel', m).addEventListener('input', e => setSlot(e.target.value));
     $('.pal-hex', m).addEventListener('change', e => { if (Render.parseColor(e.target.value)) setSlot(e.target.value); });

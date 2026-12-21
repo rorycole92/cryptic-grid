@@ -27,15 +27,49 @@
   // Default shading palette (similar spirit to CtC, softer tones).
   const DEFAULT_PALETTE = ['#c9cdd4', '#7d8590', '#3e4450', '#8fdc8f', '#e7a3e7', '#f5b56b', '#f07c7c', '#fbe36a', '#7fb6ff'];
 
-  // Swatches shown in the palette editor (plus a free colour wheel).
-  const SWATCHES = [
-    '#ffffff', '#e5e7eb', '#c9cdd4', '#9ca3af', '#7d8590', '#4b5563', '#3e4450', '#111827',
-    '#fecaca', '#f87171', '#f07c7c', '#ef4444', '#b91c1c', '#fda4af', '#fb7185', '#e11d48',
-    '#fed7aa', '#fdba74', '#f5b56b', '#f97316', '#c2410c', '#fde68a', '#fbe36a', '#eab308',
-    '#d9f99d', '#a3e635', '#8fdc8f', '#22c55e', '#15803d', '#99f6e4', '#2dd4bf', '#0f766e',
-    '#bae6fd', '#7fb6ff', '#38bdf8', '#3b82f6', '#1d4ed8', '#c7d2fe', '#818cf8', '#4f46e5',
-    '#e9d5ff', '#c084fc', '#e7a3e7', '#a855f7', '#7e22ce', '#fbcfe8', '#f472b6', '#be185d',
-  ];
+  // Swatch collections for the shading-colour picker (plus a free colour wheel).
+  // Classic is laid out as rows of colour families, light to dark.
+  // Metallic colours are stored as "metal:#rrggbb" and drawn with a sheen.
+  const SWATCH_SETS = {
+    classic: { name: 'Classic', rows: [
+      ['Grey', ['#f3f4f6', '#e5e7eb', '#c9cdd4', '#9ca3af', '#7d8590', '#4b5563', '#1f2937']],
+      ['Red', ['#fee2e2', '#fecaca', '#fca5a5', '#f87171', '#ef4444', '#dc2626', '#991b1b']],
+      ['Orange', ['#ffedd5', '#fed7aa', '#fdba74', '#fb923c', '#f97316', '#ea580c', '#9a3412']],
+      ['Yellow', ['#fef9c3', '#fef08a', '#fde047', '#facc15', '#eab308', '#ca8a04', '#854d0e']],
+      ['Green', ['#dcfce7', '#bbf7d0', '#86efac', '#4ade80', '#22c55e', '#16a34a', '#166534']],
+      ['Teal', ['#ccfbf1', '#99f6e4', '#5eead4', '#2dd4bf', '#14b8a6', '#0d9488', '#115e59']],
+      ['Blue', ['#dbeafe', '#bfdbfe', '#93c5fd', '#60a5fa', '#3b82f6', '#2563eb', '#1e40af']],
+      ['Purple', ['#ede9fe', '#ddd6fe', '#c4b5fd', '#a78bfa', '#8b5cf6', '#7c3aed', '#5b21b6']],
+      ['Pink', ['#fce7f3', '#fbcfe8', '#f9a8d4', '#f472b6', '#ec4899', '#db2777', '#9d174d']],
+      ['Brown', ['#f5ebe0', '#e6ccb2', '#d5bdaf', '#b08968', '#9c6644', '#7f5539', '#582f0e']],
+    ] },
+    pastel: { name: 'Pastel', named: [
+      ['Blush', '#f8c8dc'], ['Rose', '#f4b6c2'], ['Peach', '#ffd8be'], ['Apricot', '#fbc4a3'],
+      ['Butter', '#fff1a8'], ['Lemon', '#fdfd96'], ['Pistachio', '#d4f0b0'], ['Mint', '#b5ead7'],
+      ['Sage', '#cfe1b9'], ['Aqua', '#a8e6e2'], ['Sky', '#aed9f4'], ['Periwinkle', '#c3c8f7'],
+      ['Lavender', '#d7c4f2'], ['Lilac', '#e5c3f0'], ['Mauve', '#e0bbd8'], ['Cream', '#f5f0e1'],
+    ] },
+    neon: { name: 'Neon', named: [
+      ['Neon red', '#ff1744'], ['Coral', '#ff4f6d'], ['Blaze', '#ff5f1f'], ['Neon orange', '#ff9100'],
+      ['Highlighter', '#ffff33'], ['Chartreuse', '#dfff00'], ['Lime', '#aeff00'], ['Neon green', '#39ff14'],
+      ['Spring', '#1de9b6'], ['Cyan', '#00e5ff'], ['Ice', '#b9fbff'], ['Electric blue', '#2979ff'],
+      ['Ultraviolet', '#7c3cff'], ['Electric purple', '#bf00ff'], ['Magenta', '#ff00ff'], ['Hot pink', '#ff2fbf'],
+    ] },
+    metallic: { name: 'Metallic', named: [
+      ['Gold', 'metal:#d4af37'], ['Champagne', 'metal:#e6cf9b'], ['Brass', 'metal:#b5a642'], ['Bronze', 'metal:#cd7f32'],
+      ['Copper', 'metal:#b87333'], ['Rose gold', 'metal:#e0a899'], ['Silver', 'metal:#c0c0c0'], ['Platinum', 'metal:#e5e4e2'],
+      ['Pewter', 'metal:#8e9196'], ['Gunmetal', 'metal:#53565b'], ['Titanium', 'metal:#878681'], ['Steel blue', 'metal:#6f8faf'],
+      ['Emerald', 'metal:#2e8b57'], ['Sapphire', 'metal:#2f5fa7'], ['Ruby', 'metal:#a8233a'], ['Amethyst', 'metal:#8a5fbf'],
+    ] },
+  };
+  const isMetal = c => typeof c === 'string' && c.startsWith('metal:');
+  const baseHex = c => isMetal(c) ? c.slice(6) : c;
+  // CSS background for showing a palette colour on buttons and swatches.
+  function cssSwatch(c) {
+    if (!isMetal(c)) return c;
+    const b = baseHex(c), R = window.Render;
+    return `linear-gradient(135deg, ${R.shade(b, 0.32)} 0%, ${b} 38%, ${R.shade(b, -0.22)} 52%, ${b} 66%, ${R.shade(b, 0.25)} 100%)`;
+  }
 
   const DEFAULTS = {
     theme: 'classic',
@@ -81,15 +115,20 @@
   }
 
   // Palette colours as drawn on the grid (with the chosen opacity).
+  // Metallic slots become SVG gradients (pal-metal-k), others plain rgba fills.
   function gridPalette() {
-    return settings.palette.map(c => {
+    return settings.palette.map((c, k) => {
+      if (isMetal(c)) return `url(#pal-metal-${k})`;
       const p = window.Render.parseColor(c); if (!p) return c;
       return `rgba(${p.r},${p.g},${p.b},${settings.colourOpacity})`;
     });
   }
+  function gridDefs() {
+    return settings.palette.map((c, k) => isMetal(c) ? window.Render.metalGradient(`pal-metal-${k}`, baseHex(c), settings.colourOpacity) : '').join('');
+  }
 
   window.Settings = {
-    THEMES, SWATCHES, DEFAULT_PALETTE, get: () => settings, set, save, applyTheme, currentTheme, gridPalette,
+    THEMES, SWATCH_SETS, DEFAULT_PALETTE, get: () => settings, set, save, applyTheme, currentTheme, gridPalette, gridDefs, cssSwatch, isMetal, baseHex,
     onChange: f => listeners.push(f),
     reset() { settings = Object.assign({}, DEFAULTS, { palette: DEFAULT_PALETTE.slice() }); applyTheme(); save(); },
   };
