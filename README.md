@@ -10,7 +10,7 @@ A local website for solving variant ("cryptic") sudoku, for personal use. No ser
 
 ## What's included
 
-- **Puzzles by clover** from Logic Masters Deutschland, rated above 75% with at least 20 solves and using only the allowed rule types (`js/puzzles-lmd.js`).
+- **About 300 puzzles from Logic Masters Deutschland** by over 100 creators (clover included), rated above 75% with at least 20 solves and using only the allowed rule types (`js/puzzles-lmd.js`).
 - **10 generated sample puzzles** (kropki, XV, killer, little killer, thermo, arrow and combinations), each checked by a solver to have exactly one solution (`js/puzzles-builtin.js`). Their difficulty stars are rough estimates.
 
 ## Allowed rule types
@@ -46,6 +46,8 @@ Eight preset themes (four light, four dark), a custom theme editor, nine shading
 
   ```
   node tools/fetch-lmd.mjs clover "another creator" --min-rating 75 --min-solves 20
+  node tools/fetch-lmd.mjs --bulk --target 200     # add up to 200 more from all of LMD
+  node tools/fetch-lmd.mjs                         # re-check saved puzzles against the rules
   ```
 
   This merges the results into `js/puzzles-lmd.js`, including rating, solves, difficulty and a link to the puzzle page. Puzzles that only have a Penpa link are skipped, because Penpa isn't supported. Rule types are guessed from the rules text, and any types you edit in the file are kept on later runs.

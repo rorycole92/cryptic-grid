@@ -175,12 +175,15 @@
   ];
   const IGNORE_SENTENCE = /^(for (instance|example)|e\.g\.|i\.e\.|note|good luck|enjoy|have fun|thanks|thank you|hint)|^(\(?not all|all possible)|(may|can|cannot|can't|must not|do not|don't|never) repeat|^rules?:?$|^\W*$|no rules provided|please check the related video/;
   // Phrases that always mean a non-standard rule, even inside an otherwise familiar sentence.
-  const UNUSUAL_PHRASE = /sum of the other|negative|position sum|tetromino|\bshade|shading|sandwich|palindrome|renban|whisper|parity|entropic|between (the )?(two )?circles|region sum|zipper|skyscraper|x-?sum|fog|indexer|clone|disjoint|modular|nabner|lockout|look-?and-?say|loop|\bslow\b|doublers?|irregular|jigsaw|\bmaze|snake|battle|lits|two-digit/;
+  const UNUSUAL_PHRASE = /sum of the other|negative|position sum|tetromino|\bshade|shading|sandwich|palindrome|renban|whisper|parity|entropic|between (the )?(two )?circles|region sum|zipper|skyscraper|x-?sum|fog|indexer|clone|disjoint|modular|nabner|lockout|look-?and-?say|loop|\bslow\b|doublers?|irregular|jigsaw|\bmaze|snake|battle|lits|two-digit|chaos|copycat|product|\bliars?\b|\blies\b|cipher|letters?\b|wrogn|unknown|offset|rossini|schr[oö]dinger|\bdutch\b|german|\bmodulo|remainder|\bprimes?\b|multipl|division|divisible|average|\bmean\b|median|\bcount|numbered rooms|vault|portal|teleport|wormhole|\bmirror|\bmagic square|windoku|extra regions?|hypercube|warp|torus|wrap(s|ping)? around|cyclic|grey (region|area|box|cells?)\b|shaded (region|area)|knight's move away|cage (can ?not|may not|must not) be|in a cage (can ?not|may not) be (orthogonally )?adjacent|divide the grid|galax|fillomino|polyomino|each half|orthogonally connected|deduce|to be determined|must be determined|hybrid|spiral|\bodd\b|\beven\b|\bsum of (all )?(the )?digits in (each|every) (row|column)|outside the grid(?![^.]*diagonal)|\bcolou?r|\bstars?\b|\bwall|\bbulbs? (are|is) (not|missing)|exactly one of|cross(es|ing)? (the )?(region|box)? ?borders?|cannot cross/;
+  // Words seen in ordinary statements of the allowed rules. A sentence with any other word is treated as an unusual rule.
+  const RULE_WORDS = new Set("3x3 into area a above add added adding adds adjacent all allowed along also amount an and anti antiking antiknight any apart appear appearing appears applies apply are arrow arrow' arrow's arrowhead arrowheads arrows arrows' as ascending at attached away be been below between black bold borders both bottom box box's boxes bulb bulb's bulbs but by c cage cages cages' can cannot cell cell's cells center centre chess circle circle's circled circles circles' circular classic clue clue's clues clues' column column's columns combined common connected connecting consecutive consecutive' contain contained containing contains continuously corner corners corresponding dashed diagonal diagonally diagonals difference different digit digit's digits do don't dot dot's dots dotted double doubles e each edge edges eg empty end end's ends enter entered equal equalling equals every exactly example except fill filled flat following following: for four from give given go goes gray grey grid half halves has have head heads her his hold holds horizontal i identical if in including increase increases increasing increment independently indicate indicated indicates indicating individual inside is it its itself killer killer's king king's kings knight knight's knights knights' kropki least left line lines little long many mark marked marks matching may miracle more move must necessarily neighbor neighboring neighbors neighbour neighbouring neighbours neither next no non non-consecutive nonconsecutive normal not number numbered numbers obey of on once one one-to-two or orthogonal orthogonally other outside overlap pair pair's pairs permitted place placed placing possible present provided puzzle quad quadruple quadruple's quadruples quads r rather ratio ratio' ratios region regions regular relate relationship repeat repeated repeating repeats repetition right rise rises rising row row's rows rule rules s same separated shaft shafts share shares sharing show shown shows side sides single small some somewhere square squares standard starting strictly such sudoku sudoku's sum sum's summed summing sums sums' surrounded surrounding surrrounding than that the their them then there thermo thermometer thermometers thermos these they thick this through times tip tip's tips to together top total total's totaling totalling totals' touch touches touching towards twice two up upper v v's value values vertical we where which white will with within without write x x's x3 xv you your".split(' '));
+  const unknownWord = s => (s.normalize('NFKD').match(/[a-z]+(?:'[a-z]+)?/g) || []).some(w => !RULE_WORDS.has(w));
   function unusualRules(text) {
     const sentences = String(text || '').toLowerCase()
       .replace(/([.!?])\s+/g, '$1\n').replace(/\s+-\s+/g, '\n').split(/\n+/)
       .map(s => s.replace(/^[\s\-•*]+/, '').trim()).filter(s => s.length > 3);
-    return sentences.filter(s => UNUSUAL_PHRASE.test(s) || (!IGNORE_SENTENCE.test(s) && !RULE_PATTERNS.some(re => re.test(s))));
+    return sentences.filter(s => UNUSUAL_PHRASE.test(s) || (!IGNORE_SENTENCE.test(s) && (!RULE_PATTERNS.some(re => re.test(s)) || unknownWord(s))));
   }
 
   function detectTypes(m, fp) {
@@ -230,6 +233,7 @@
     if (has(/fog/) || m.fog) t.add('Fog of War');
     if (has(/\bodd\b.*\beven\b|grey circle|gray square/) && !t.has('Parity')) t.add('Odd/Even');
     if (has(/disjoint/)) t.add('Disjoint');
+    if (has(/(main|marked|both|two|long|positive|negative|anti-?)\s*diagonals?[^.]*(repeat|1-9|1 to 9|once)|diagonals?[^.]*contains?[^.]*(1-9|1 to 9|once)|diagonals?[^.]*(may not|cannot|can't|must not|do not|don't) repeat|\bsudoku[- ]x\b|\bx[- ]sudoku/)) t.add('Diagonal');
     if (has(/\birregular\b|jigsaw/)) t.add('Irregular');
     // Irregular regions
     const [rh, rw] = loadFPuzzle.getRegionShape(m.size);
@@ -246,7 +250,7 @@
     const sentences = rules.split(/[.!?\n]+/);
     const fullSentence = re => sentences.some(s => !/not all|not every/.test(s) && re.test(s));
     if (neg.includes('ratio') || neg.includes('difference') || glob.some(g => /^anti(ratio|difference|kropki)$/.test(g)) ||
-        fullSentence(/(all|every) (possible )?((kropki )?dots|pairs[^.]*(consecutive|ratio|double))[^.]*(given|shown|marked)|if there is no dot|no dot between|absence of a dot|without a dot/)) {
+        fullSentence(/(all|every) (possible )?((kropki )?dots|pairs[^.]*(consecutive|ratio|double))[^.]*(given|shown|marked)|if there is no dot|(containing|with)[^.]*(consecutive|ratio|1:2|2:1)[^.]*must be separated|no dot between|absence of a dot|without a dot/)) {
       t.add('Kropki'); t.add('Full Kropki');
     }
     if (neg.includes('xv') || glob.includes('antixv') ||

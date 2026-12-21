@@ -59,6 +59,7 @@ a { color: var(--accent); }
 .author-list label:hover { background: var(--panel2); }
 .count { color: var(--muted); font-size: 14px; margin: 16px 2px 8px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.more-cards { grid-column: 1 / -1; justify-self: center; margin: 6px 0 20px; }
 .card { background: var(--panel); border-radius: var(--radius); box-shadow: var(--shadow); text-decoration: none; color: inherit; display: flex; flex-direction: column; overflow: hidden; border: 2px solid transparent; transition: transform .12s, border-color .12s; }
 .card:hover { transform: translateY(-2px); border-color: var(--accent); }
 .thumb { aspect-ratio: 1; padding: 12px; background: var(--panel2); display: grid; place-items: center; }

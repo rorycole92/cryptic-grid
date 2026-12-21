@@ -143,11 +143,12 @@
   const toggle = (arr, v) => { const k = arr.indexOf(v); k >= 0 ? arr.splice(k, 1) : arr.push(v); };
   const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
 
-  let thumbObserver = null;
-  function renderCards() {
-    const list = applyFilters(allPuzzles());
+  let thumbObserver = null, shown = 60;
+  function renderCards(more) {
+    shown = more ? shown + 60 : 60;
+    const all = applyFilters(allPuzzles()), list = all.slice(0, shown);
     const cards = $('.cards'); if (!cards) return;
-    $('.count').textContent = `${list.length} puzzle${list.length === 1 ? '' : 's'}`;
+    $('.count').textContent = `${all.length} puzzle${all.length === 1 ? '' : 's'}`;
     if (!list.length) { cards.innerHTML = `<div class="empty">No puzzles match these filters.<br><button class="link" onclick="App.resetFilters()">Reset filters</button></div>`; return; }
     const prog = store.progressAll();
     cards.innerHTML = list.map(p => {
@@ -169,7 +170,8 @@
             ${p.origin === 'imported' ? `<button class="link danger" data-del="${esc(p.id)}" title="Remove from library">Remove</button>` : ''}
             ${p.origin === 'builtin' ? '<span class="muted small">Sample</span>' : ''}</div>
         </div></a>`;
-    }).join('');
+    }).join('') + (all.length > list.length ? `<button class="btn more-cards">Show more (${all.length - list.length} left)</button>` : '');
+    const moreBtn = $('.more-cards', cards); if (moreBtn) moreBtn.addEventListener('click', () => { const y = scrollY; renderCards(true); scrollTo(0, y); });
     cards.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', e => {
       e.preventDefault(); e.stopPropagation();
       confirmBox('Remove this puzzle from your library?', 'Remove').then(ok => { if (ok) { store.saveImported(store.imported().filter(p => p.id !== b.dataset.del)); renderLibrary(); } });
