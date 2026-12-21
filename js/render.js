@@ -203,7 +203,8 @@
       <g class="l-over">${st.over}</g>
       <g class="l-digits"></g>`;
     const L = name => svg.querySelector('.l-' + name);
-    return { svg, model, labelCells: labelCells(model), layers: { paldefs: L('paldefs'), colours: L('colours'), select: L('select'), errors: L('errors'), digits: L('digits') } };
+    const caged = new Set(); model.cages.forEach(cg => cg.cells.forEach(([r, c]) => caged.add(r * model.cols + c)));
+    return { svg, model, labelCells: labelCells(model), caged, layers: { paldefs: L('paldefs'), colours: L('colours'), select: L('select'), errors: L('errors'), digits: L('digits') } };
   }
 
   // Cells whose top-left corner shows a cage total (or a small clue there), so corner marks skip that spot.
@@ -220,6 +221,9 @@
   // Corner-mark positions (CtC order): TL, TR, BL, BR, T, B, L, R, then centre-ish.
   const CORNER_POS = [[0.2, 0.2], [0.2, 0.8], [0.8, 0.2], [0.8, 0.8], [0.2, 0.5], [0.8, 0.5], [0.5, 0.2], [0.5, 0.8], [0.5, 0.5]];
   const CORNER_POS_LABEL = CORNER_POS.slice(1).concat([[0.5, 0.5]]);
+  // Inside a killer cage the dashed outline runs near the cell edge, so corner marks sit further in.
+  const pull = ([r, c]) => [0.5 + (r - 0.5) * 0.77, 0.5 + (c - 0.5) * 0.77];
+  const CORNER_POS_CAGE = CORNER_POS.map(pull), CORNER_POS_CAGE_LABEL = CORNER_POS_LABEL.map(pull);
 
   function pie(cx, cy, colours) {
     const n = colours.length;
@@ -267,9 +271,10 @@
         }
         if (cell.corner && cell.corner.length) {
           cell.corner.forEach((d, k) => {
-            const pos = board.labelCells && board.labelCells.has(i) ? CORNER_POS_LABEL : CORNER_POS;
+            const lab = board.labelCells && board.labelCells.has(i), inCage = board.caged && board.caged.has(i);
+            const pos = inCage ? (lab ? CORNER_POS_CAGE_LABEL : CORNER_POS_CAGE) : (lab ? CORNER_POS_LABEL : CORNER_POS);
             const [pr, pcx] = pos[k] || pos[pos.length - 1];
-            dig += `<text x="${x + pcx * CS}" y="${y + pr * CS + 1}" class="d-corner${d === hd ? ' d-mark-hl' : ''}" text-anchor="middle" dominant-baseline="central">${d}</text>`;
+            dig += `<text x="${x + pcx * CS}" y="${y + pr * CS + 1}" class="d-corner${inCage ? ' d-corner-cage' : ''}${d === hd ? ' d-mark-hl' : ''}" text-anchor="middle" dominant-baseline="central">${d}</text>`;
           });
         }
       }
