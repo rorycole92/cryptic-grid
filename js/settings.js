@@ -30,6 +30,18 @@
   // Swatch collections for the shading-colour picker (plus a free colour wheel).
   // Classic is laid out as rows of colour families, light to dark.
   // Metallic colours are stored as "metal:#rrggbb" and drawn with a sheen.
+  const hex2 = v => Math.round(v * 255).toString(16).padStart(2, '0');
+  function hslHex(h, sat, l) {
+    const S = sat / 100, L = l / 100, k = n => (n + h / 30) % 12, a = S * Math.min(L, 1 - L);
+    const f = n => L - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+    return '#' + hex2(f(0)) + hex2(f(8)) + hex2(f(4));
+  }
+  // Blend a colour toward white (t > 0) or black (t < 0).
+  function mixHex(hex, t) {
+    const v = [1, 3, 5].map(k => parseInt(hex.slice(k, k + 2), 16) / 255);
+    return '#' + v.map(x => hex2(t > 0 ? x + (1 - x) * t : x * (1 + t))).join('');
+  }
+  const hueRows = (hues, shades) => hues.map(([n, h]) => [n, shades.map(([sat, l]) => hslHex(h, sat, l))]);
   const SWATCH_SETS = {
     classic: { name: 'Classic', rows: [
       ['Grey', ['#f3f4f6', '#e5e7eb', '#c9cdd4', '#9ca3af', '#7d8590', '#4b5563', '#1f2937']],
@@ -43,24 +55,14 @@
       ['Pink', ['#fce7f3', '#fbcfe8', '#f9a8d4', '#f472b6', '#ec4899', '#db2777', '#9d174d']],
       ['Brown', ['#f5ebe0', '#e6ccb2', '#d5bdaf', '#b08968', '#9c6644', '#7f5539', '#582f0e']],
     ] },
-    pastel: { name: 'Pastel', named: [
-      ['Blush', '#f8c8dc'], ['Rose', '#f4b6c2'], ['Peach', '#ffd8be'], ['Apricot', '#fbc4a3'],
-      ['Butter', '#fff1a8'], ['Lemon', '#fdfd96'], ['Pistachio', '#d4f0b0'], ['Mint', '#b5ead7'],
-      ['Sage', '#cfe1b9'], ['Aqua', '#a8e6e2'], ['Sky', '#aed9f4'], ['Periwinkle', '#c3c8f7'],
-      ['Lavender', '#d7c4f2'], ['Lilac', '#e5c3f0'], ['Mauve', '#e0bbd8'], ['Cream', '#f5f0e1'],
-    ] },
-    neon: { name: 'Neon', named: [
-      ['Neon red', '#ff1744'], ['Coral', '#ff4f6d'], ['Blaze', '#ff5f1f'], ['Neon orange', '#ff9100'],
-      ['Highlighter', '#ffff33'], ['Chartreuse', '#dfff00'], ['Lime', '#aeff00'], ['Neon green', '#39ff14'],
-      ['Spring', '#1de9b6'], ['Cyan', '#00e5ff'], ['Ice', '#b9fbff'], ['Electric blue', '#2979ff'],
-      ['Ultraviolet', '#7c3cff'], ['Electric purple', '#bf00ff'], ['Magenta', '#ff00ff'], ['Hot pink', '#ff2fbf'],
-    ] },
-    metallic: { name: 'Metallic', named: [
-      ['Gold', 'metal:#d4af37'], ['Champagne', 'metal:#e6cf9b'], ['Brass', 'metal:#b5a642'], ['Bronze', 'metal:#cd7f32'],
-      ['Copper', 'metal:#b87333'], ['Rose gold', 'metal:#e0a899'], ['Silver', 'metal:#c0c0c0'], ['Platinum', 'metal:#e5e4e2'],
-      ['Pewter', 'metal:#8e9196'], ['Gunmetal', 'metal:#53565b'], ['Titanium', 'metal:#878681'], ['Steel blue', 'metal:#6f8faf'],
-      ['Emerald', 'metal:#2e8b57'], ['Sapphire', 'metal:#2f5fa7'], ['Ruby', 'metal:#a8233a'], ['Amethyst', 'metal:#8a5fbf'],
-    ] },
+    // Pastel, neon and metallic use the same rows-of-shades layout, generated from a hue (or base metal) per row.
+    pastel: { name: 'Pastel', rows: hueRows([['Red', 0], ['Peach', 22], ['Butter', 50], ['Pistachio', 95], ['Mint', 150], ['Aqua', 178],
+      ['Sky', 205], ['Periwinkle', 232], ['Lavender', 268], ['Pink', 325]], [[70, 93], [75, 89], [78, 85], [80, 81], [78, 77], [72, 73], [65, 69]]) },
+    neon: { name: 'Neon', rows: hueRows([['Red', 350], ['Orange', 25], ['Yellow', 58], ['Lime', 85], ['Green', 118], ['Spring', 160],
+      ['Cyan', 188], ['Blue', 218], ['Violet', 268], ['Magenta', 305]], [[100, 80], [100, 72], [100, 64], [100, 57], [100, 50], [100, 44], [100, 38]]) },
+    metallic: { name: 'Metallic', rows: [['Gold', '#d4af37'], ['Silver', '#b8b8bc'], ['Bronze', '#cd7f32'], ['Copper', '#b87333'], ['Rose gold', '#e0a899'],
+      ['Gunmetal', '#6b7078'], ['Emerald', '#2e8b57'], ['Sapphire', '#2f5fa7'], ['Ruby', '#a8233a'], ['Amethyst', '#8a5fbf']]
+      .map(([n, b]) => [n, [0.6, 0.4, 0.2, 0, -0.2, -0.38, -0.55].map(t => 'metal:' + mixHex(b, t))]) },
   };
   const isMetal = c => typeof c === 'string' && c.startsWith('metal:');
   const baseHex = c => isMetal(c) ? c.slice(6) : c;
@@ -79,7 +81,7 @@
     showErrors: true,
     highlightSame: true,
     highlightPeers: false,
-    autoClearPencil: false,
+    autoRemoveMarks: true,
     showTimer: true,
     startMode: 'smart',
   };

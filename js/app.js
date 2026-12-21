@@ -312,14 +312,13 @@
       <div class="pal-editor" hidden>
         <div class="pal-head"><span class="pal-editing"></span><div class="seg pal-tabs">${Object.entries(Settings.SWATCH_SETS).map(([id, set]) => `<button data-tab="${id}">${set.name}</button>`).join('')}</div></div>
         ${Object.entries(Settings.SWATCH_SETS).map(([id, set]) => `<div class="sw-panel" data-panel="${id}" hidden>${set.rows
-          ? set.rows.map(([name, cs]) => `<div class="sw-row"><span class="sw-label">${name}</span><div class="sw-line">${cs.map(c => `<button class="sw" data-sw="${c}" data-name="${name}" style="background:${c}" title="${name} ${c}"></button>`).join('')}</div></div>`).join('')
-          : `<div class="sw-named">${set.named.map(([name, c]) => `<button class="swn" data-sw="${c}" data-name="${name}" title="${name}"><i style="background:${Settings.cssSwatch(c)}"></i><span>${name}</span></button>`).join('')}</div>`}</div>`).join('')}
+          .map(([name, cs]) => `<div class="sw-row"><span class="sw-label">${name}</span><div class="sw-line">${cs.map(c => `<button class="sw" data-sw="${c}" data-name="${name}" style="background:${Settings.cssSwatch(c)}" title="${name}"></button>`).join('')}</div></div>`).join('')}</div>`).join('')}
         <div class="pal-foot"><label class="wheel">Any colour <input type="color" class="pal-wheel"></label><input class="pal-hex" placeholder="#hex" size="9"><span class="grow"></span><button class="link" data-act="pal-reset">Reset all shading colours</button></div>
       </div>
       <label class="slider">Shading strength <input type="range" min="0.3" max="1" step="0.05" name="colourOpacity" value="${s.colourOpacity}"></label>
       <h3>Solving</h3>
       ${[['showErrors', 'Glow red where a digit repeats in a row, column or box'], ['highlightSame', 'Highlight matching digits'], ['highlightPeers', 'Highlight the row, column and box of the selected cell'],
-        ['autoClearPencil', 'Remove pencil marks of a digit from its row, column and box when it is placed'], ['showTimer', 'Show timer']]
+        ['autoRemoveMarks', 'Remove corner and centre marks a placed digit rules out (same row, column and box)'], ['showTimer', 'Show timer']]
         .map(([k, l]) => `<label class="toggle"><input type="checkbox" name="${k}" ${s[k] ? 'checked' : ''}><span>${l}</span></label>`).join('')}
       <label class="inline">Mode when opening a puzzle <select name="startMode"><option value="smart" ${s.startMode === 'smart' ? 'selected' : ''}>Smart</option><option value="normal" ${s.startMode === 'normal' ? 'selected' : ''}>Normal</option></select></label>
       <details class="help"><summary>Controls &amp; Smart mode</summary>
@@ -355,13 +354,13 @@
       m.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
       m.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== id; });
     };
-    const tabFor = c => Settings.isMetal(c) ? 'metallic' : (Object.entries(Settings.SWATCH_SETS).find(([, set]) => (set.named || []).some(([, x]) => x === c)) || ['classic'])[0];
+    const tabFor = c => { const el = m.querySelector(`[data-sw="${c}"]`); return el ? el.closest('[data-panel]').dataset.panel : Settings.isMetal(c) ? 'metallic' : 'classic'; };
     const syncEditor = () => {
       const c = Settings.get().palette[slot];
       $('.pal-wheel', m).value = toHex(Settings.baseHex(c)); $('.pal-hex', m).value = Settings.baseHex(c);
       m.querySelectorAll('[data-sw]').forEach(b => b.classList.toggle('on', b.dataset.sw === c));
       const named = m.querySelector(`[data-sw="${c}"]`);
-      $('.pal-editing', m).textContent = `Colour ${slot + 1}` + (named && named.dataset.name ? ` · ${named.dataset.name}` : '');
+      $('.pal-editing', m).textContent = `Colour ${slot + 1}`;
     };
     const setSlot = c => {
       if (slot < 0) return;

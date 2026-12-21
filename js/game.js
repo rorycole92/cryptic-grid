@@ -20,6 +20,7 @@
       dragging: false, dragAdd: true, lastClick: { i: -1, t: 0 },
     };
     G.cageOf = buildCageIndex(model);
+    G.edgeClues = buildEdgeClues(model);
     buildUI();
     G.board = Render.createBoard(root.querySelector('.board-svg'), model);
     bindBoard();
@@ -49,6 +50,24 @@
       const i = r * m.cols + c; if (!map.has(i)) map.set(i, []); map.get(i).push(k);
     }));
     return map;
+  }
+
+  // Pairs of cells with a small clue (kropki dot, X, V...) centred on their shared edge, as "i:j" keys.
+  function buildEdgeClues(m) {
+    const out = new Set(), near = (a, b) => Math.abs(a - b) < 0.08;
+    [...m.underlays, ...m.overlays].forEach(o => {
+      if (!o.center || (o.width || 0) > 0.7 || (o.height || 0) > 0.7) return;
+      const [r, c] = o.center, rI = near(r, Math.round(r)), cI = near(c, Math.round(c));
+      const rH = near(r - Math.floor(r), 0.5), cH = near(c - Math.floor(c), 0.5);
+      let a, b;
+      if (rI && cH) { a = [Math.round(r) - 1, Math.floor(c)]; b = [Math.round(r), Math.floor(c)]; }
+      else if (cI && rH) { a = [Math.floor(r), Math.round(c) - 1]; b = [Math.floor(r), Math.round(c)]; }
+      else return;
+      if (Math.min(a[0], a[1], b[0], b[1]) < 0 || Math.max(a[0], b[0]) >= m.rows || Math.max(a[1], b[1]) >= m.cols) return;
+      const i = a[0] * m.cols + a[1], j = b[0] * m.cols + b[1];
+      out.add(Math.min(i, j) + ':' + Math.max(i, j));
+    });
+    return out;
   }
 
   // ---------- UI ----------
@@ -109,7 +128,7 @@
   function modeIcon(m) {
     switch (m) {
       case 'normal': return '<b>1</b>';
-      case 'corner': return '<i style="position:absolute;left:3px;top:1px">1</i><i style="position:absolute;right:3px;top:1px">2</i><i style="position:absolute;left:3px;bottom:0">3</i>';
+      case 'corner': return '<i class="c1">1</i><i class="c2">2</i><i class="c3">3</i>';
       case 'centre': return '<i>12</i>';
       case 'colour': return '<i class="cw"></i>';
       case 'smart': return '<i>&#10022;</i>';
@@ -137,6 +156,8 @@
     // All selected cells inside one killer cage -> centre
     const first = G.cageOf.get(sel[0]) || [];
     if (first.some(k => sel.every(i => (G.cageOf.get(i) || []).includes(k)))) return 'centre';
+    // Two cells joined by a dot / X / V on their shared edge -> centre
+    if (sel.length === 2 && G.edgeClues.has(Math.min(...sel) + ':' + Math.max(...sel))) return 'centre';
     // All within one box/region -> corner
     if (sel.every(i => regionOf[i] === regionOf[sel[0]])) return 'corner';
     // A row or a column -> centre
@@ -178,7 +199,7 @@
       if (!targets.length) return;
       const all = targets.every(i => G.cells[i].v === d);
       targets.forEach(i => { G.cells[i].v = all ? 0 : d; });
-      if (!all && Settings.get().autoClearPencil) clearPencilFromPeers(targets, d);
+      if (!all && Settings.get().autoRemoveMarks) clearPencilFromPeers(targets, d);
     } else {
       const key = mode === 'corner' ? 'corner' : 'centre';
       const targets = sel.filter(i => !giv[i] && !G.cells[i].v);
@@ -198,7 +219,7 @@
       const r = Math.floor(i / cols), c = i % cols;
       for (let j = 0; j < rows * cols; j++) {
         if (j === i) continue;
-        if (Math.floor(j / cols) === r || j % cols === c || regionOf[j] === regionOf[i]) {
+        if (G.model.playable[j] && (Math.floor(j / cols) === r || j % cols === c || regionOf[j] === regionOf[i])) {
           G.cells[j].corner = G.cells[j].corner.filter(x => x !== d);
           G.cells[j].centre = G.cells[j].centre.filter(x => x !== d);
         }

@@ -61,8 +61,15 @@
     const cx = X(o.center[1]), cy = Y(o.center[0]);
     const w = (o.width || 0) * CS, h = (o.height || 0) * CS;
     let out = '';
-    const fill = pc(o.backgroundColor, 'none');
-    const stroke = pc(o.borderColor, 'none');
+    let fill = pc(o.backgroundColor, 'none');
+    let stroke = pc(o.borderColor, 'none');
+    // Kropki-style dots: small round black/white/grey clues keep their real colour in dark themes
+    // (a flipped black dot would change the rule). Black dots get a light rim so they stay visible.
+    const bg = parseColor(o.backgroundColor);
+    if (themeCtx.dark && o.rounded && bg && bg.a > 0.5 && (o.width || 0) <= 0.5 && (o.height || 0) <= 0.5 && rgbToHsl(bg.r, bg.g, bg.b)[1] < 0.18) {
+      fill = toRgba(bg);
+      stroke = rgbToHsl(bg.r, bg.g, bg.b)[2] < 0.5 ? 'rgba(235,235,235,0.9)' : toRgba(parseColor(o.borderColor) || { r: 0, g: 0, b: 0, a: 1 });
+    }
     const sw = o.borderSize !== undefined ? o.borderSize : (stroke !== 'none' ? 2 : 0);
     const op = o.opacity !== undefined ? ` opacity="${o.opacity}"` : '';
     if (w > 0 && h > 0 && (fill !== 'none' || stroke !== 'none')) {
@@ -196,11 +203,23 @@
       <g class="l-over">${st.over}</g>
       <g class="l-digits"></g>`;
     const L = name => svg.querySelector('.l-' + name);
-    return { svg, model, layers: { paldefs: L('paldefs'), colours: L('colours'), select: L('select'), errors: L('errors'), digits: L('digits') } };
+    return { svg, model, labelCells: labelCells(model), layers: { paldefs: L('paldefs'), colours: L('colours'), select: L('select'), errors: L('errors'), digits: L('digits') } };
   }
 
+  // Cells whose top-left corner shows a cage total (or a small clue there), so corner marks skip that spot.
+  function labelCells(m) {
+    const out = new Set();
+    m.cages.forEach(cg => { if (cg.value && cg.cells.length) { const [r, c] = [...cg.cells].sort((a, b) => a[0] - b[0] || a[1] - b[1])[0]; out.add(r * m.cols + c); } });
+    [...m.underlays, ...m.overlays].forEach(o => {
+      if (o.text === undefined || o.text === '' || !o.center) return;
+      const [r, c] = o.center, fr = r - Math.floor(r), fc = c - Math.floor(c);
+      if (fr > 0.02 && fr < 0.4 && fc > 0.02 && fc < 0.4) out.add(Math.floor(r) * m.cols + Math.floor(c));
+    });
+    return out;
+  }
   // Corner-mark positions (CtC order): TL, TR, BL, BR, T, B, L, R, then centre-ish.
   const CORNER_POS = [[0.2, 0.2], [0.2, 0.8], [0.8, 0.2], [0.8, 0.8], [0.2, 0.5], [0.8, 0.5], [0.5, 0.2], [0.5, 0.8], [0.5, 0.5]];
+  const CORNER_POS_LABEL = CORNER_POS.slice(1).concat([[0.5, 0.5]]);
 
   function pie(cx, cy, colours) {
     const n = colours.length;
@@ -220,13 +239,17 @@
     const { model, layers } = board;
     const { cols, givens } = model;
     let col = '', sel = '', err = '', dig = '';
-    const palette = opts.palette;
+    const palette = opts.palette, hd = opts.highlightDigit || 0;
     state.cells.forEach((cell, i) => {
       const r = Math.floor(i / cols), c = i % cols, x = X(c), y = Y(r), cx = x + CS / 2, cy = y + CS / 2;
       if (cell.colours && cell.colours.length) col += pie(cx, cy, cell.colours.map(k => palette[k] || '#ccc'));
       const given = givens[i];
       const v = given || cell.v;
-      if (opts.highlightDigit && v === opts.highlightDigit && !state.selected.has(i)) sel += `<rect x="${x}" y="${y}" width="${CS}" height="${CS}" fill="var(--same-digit)"/>`;
+      if (hd && !state.selected.has(i)) {
+        const hl = v === hd ? 'var(--hl-same)' : (!v && ((cell.corner || []).includes(hd) || (cell.centre || []).includes(hd))) ? 'var(--hl-mark)' : '';
+        if (hl) err += `<rect x="${x}" y="${y}" width="${CS}" height="${CS}" fill="${hl}" opacity="0.14"/>` +
+          `<rect x="${x + 6}" y="${y + 6}" width="${CS - 12}" height="${CS - 12}" rx="12" fill="none" stroke="${hl}" stroke-width="4" opacity="0.85" filter="url(#err-glow)"/>`;
+      }
       if (opts.peers && opts.peers.has(i) && !state.selected.has(i)) sel += `<rect x="${x}" y="${y}" width="${CS}" height="${CS}" fill="var(--peer)"/>`;
       if (state.errors.has(i)) {
         err += `<rect x="${x}" y="${y}" width="${CS}" height="${CS}" fill="var(--error)" opacity="0.12"/>` +
@@ -239,12 +262,14 @@
         if (cell.centre && cell.centre.length) {
           const s = cell.centre.join('');
           const fs = s.length <= 4 ? 17 : s.length <= 6 ? 14 : 11.5;
-          dig += `<text x="${cx}" y="${cy + 1}" class="d-centre" font-size="${fs}" text-anchor="middle" dominant-baseline="central">${s}</text>`;
+          const body = hd && cell.centre.includes(hd) ? cell.centre.map(d => d === hd ? `<tspan class="d-mark-hl">${d}</tspan>` : d).join('') : s;
+          dig += `<text x="${cx}" y="${cy + 1}" class="d-centre" font-size="${fs}" text-anchor="middle" dominant-baseline="central">${body}</text>`;
         }
         if (cell.corner && cell.corner.length) {
           cell.corner.forEach((d, k) => {
-            const [pr, pcx] = CORNER_POS[k] || CORNER_POS[8];
-            dig += `<text x="${x + pcx * CS}" y="${y + pr * CS + 1}" class="d-corner" text-anchor="middle" dominant-baseline="central">${d}</text>`;
+            const pos = board.labelCells && board.labelCells.has(i) ? CORNER_POS_LABEL : CORNER_POS;
+            const [pr, pcx] = pos[k] || pos[pos.length - 1];
+            dig += `<text x="${x + pcx * CS}" y="${y + pr * CS + 1}" class="d-corner${d === hd ? ' d-mark-hl' : ''}" text-anchor="middle" dominant-baseline="central">${d}</text>`;
           });
         }
       }
