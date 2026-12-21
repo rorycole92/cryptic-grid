@@ -1,0 +1,240 @@
+// Puzzles imported from logic-masters.de by tools/fetch-lmd.mjs, for personal solving only.
+window.LMD_PUZZLES = [
+ {
+  "id": "lmd-000TB7",
+  "title": "LITSdoku",
+  "author": "clover",
+  "types": [
+   "Other"
+  ],
+  "difficulty": 4,
+  "rating": 93,
+  "solves": 40,
+  "published": "16. Juni 2026, 06:17 Uhr",
+  "source": "https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=000TB7",
+  "data": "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"
+ },
+ {
+  "id": "lmd-000SKM",
+  "title": "Cliff Diver (Rossini Killer Sudoku)",
+  "author": "clover",
+  "types": [
+   "Killer",
+   "Other"
+  ],
+  "difficulty": 4,
+  "rating": 93,
+  "solves": 46,
+  "published": "30. April 2026, 21:53 Uhr",
+  "source": "https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=000SKM",
+  "data": "sclN4SwJgXA5ADgpgOxgQwMYDYBMAzARgTgGZNNdsAWAdjHQA5U4tsBGObQhrZ3dKAGlQBnCOnIC4EANqS+subIC6fGfLlKVqvus2LlOrXp3ajhzcbNKAThOmSADHzvqHzZ30zrmjz31fKvHsqY3kG+6sEe6vZ8hG7kbgCsPrH+fPGpSaEpksHpOXxJUQ7obpRutD4lqWWpFaFV+TX5FVGEIZJtfh3u6mJOymJdYoGSCe1jXWORyt3ZbXltmZJi2WJ5Yktj2WN5Y4UzbQ1tTW11y3wNYk1iZ2MNY01jLTPo7a9dryOU7d9d3yO0dqArqA6bSV7ZV55V5Lb7Zb55b5LQHZQF5QH7cEXdSvJqvM7fBrfJrfM6AhqApqAlpKAA2UmAUEEABdLAB7ADWcAAtLSQAg4KhkDAoNBcABXZnM/hM1mcnl8gUAKzZ/NFUAAtiBmXBLPxsCBafSAMQOZkACwg5AAdK9UBBTXwAO4wKSSZjWsb4a3MEYer3Wyhdf3fb1Bzyevje2hLD3kMRh4ORxMKBQAXz4jJZ7K5vP5guF6olUpl2fleeVqoQ6q1Or1fANRodZstNrtzedrukNrG3Ls1toZx7fD71sw+F6nu+o/Hk97/eYSxt5DaM4nA0ja9TGazctzioLIrFkulfFlOYV+ZVaugtd1+sNJpbVttAg7LrdCU3C5GX/ngcma14xHftw2UP8QIHTYp0gsDRm/ADtyUcUGVQWlkEEYQoFwNlkEsMBuRgNlBG1EA2WrARMGgY0ADE6Pouw7H4VBmSkYceyUJ0IGYLxLXwHdUCoqBaJogBhUTaDsAAhGjmNY+xI0wT1OO4vhLWYAShJE8TJJkuSpH9XxlOdVT1M06i6J06TZIEeSlLGftMi43juPM4TLIk6z9JySMOJMlyNMzQSLLEzy9NsqR7L4ShjOctTXKCrSPN0myWLYxTYtMhLgGC9zQpS7z2MygK3O0sLUvkmKpmK+LApypL8q8iLJCq6KarMpQhQZcUEBAABHcUJGZcQ3QcfpomDdovFcJQADduMwHcev6waIGGhg3S8bIvDyYJslyVM+HmzBaCW3qBqGkbuzSXoCnUHZ7ruuaIEwOrloutarpa6L1FJdRKX+vhnnmnid3mpk2VpSUyIQCAAAJCGYWh0ASccqEwUR8EoRGEloSgEnwWhyGYYgUaoQhkfHHjMEIAnKDochCa4cgEmx9GSdx9BCdp+n8GJjH8GYcgTuxhIoDB6BmW1WkJDh0S+WwbA4YAERAWbdThgAKAAlYiSN6uGAGlHw1gBlcUwE5cUAEpxczcHkElc02UseG0LZdXLAAQjt4BwcscUZeEOGADkXY1ZBaThwQLatuGA6DuHhRgWkAE9rThgBBWlBDZPg4YtOA4d6gU4Zd5AEAAcyLhgjUEOHUHI5lkH5JPo7gZky6Vkui7AEAWX5Fi4b7yvtUEDOAB0ECn42jV1eHVdH5l69boVq/rjVxRZaPxQ1Au2QL80i/5PuhR1MB9+bnPJ+nhBdcw/kQHhzPLHZJ0V4QU/kB1Q/e5AawWIwzhq3J05oQCoHNL/OGBpLDbwtNYP+S8P6H2/vHNkToy6WAbpDXeCAtYCjwnAOBR8k6v3QdbYBCBUDWAwkXF2w9BQ0MEHADONF6H8hZBXBg+dLAJFQMwOGAAeeOfDMBCJEagQgGcACS3cD54TfknGA8A8L12QGAJUaBECd2ZPItBGD6GNyhhqBA+dC6HwQcXOAhDt4jzHnDTe28EBsk7rgY+eDB5MP5JXTBDDqHWP1j4l2YANaawtKg/uZiSEMAQKySOw8QBLwcVvVxRdzFgMrkfbe9DaToKIcya2GdxbpiAA=="
+ },
+ {
+  "id": "lmd-000OZL",
+  "title": "Packing Problem",
+  "author": "clover",
+  "types": [
+   "Other"
+  ],
+  "difficulty": 3,
+  "rating": 98,
+  "solves": 211,
+  "published": "1. September 2025, 10:10 Uhr",
+  "source": "https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=000OZL",
+  "data": "sclN4SwJgXA5ADgpgOxgQwGwCZ0E5kBZeoAcGWuAjGqhhgEZwAM65uArLujVADQDGAzhFS5ecCAG0xXKdKkBdLpJnT5ipVxVq5Czeu2aN+vWoPH5AJ1ESx9LvRU2y9ruhVlbrro4VuXC9O79PFX8XFWsuAGYnXCcWDyjvLhjEuMCEsX9kjK44sJtUJwB2J0IPAsTixNLA8uzK7NKwiICxZq9W5xVhOwVhduFfMRYW4fbh0IUO9Oas5tSxYXThLOF54fThrOHcyeba5vrm6oWuWuF64WPh2uH64cbJ1Ban9qfBwpaP9o/Bwha/9p/CYSJ7pJ5ZJ7zD7pD5ZD7zP7pP5ZP47EGnFRPepPY4fWofeofY5/Wp/ep/RryACu4mAPAANsg+AIoDQAPbIMxgAC0MDZfBAABcQGyENweOhoABiABicvl9Ho4sF4lwADpNhr5AB3CBYLgACz1AF95DxkLSqQgQABHKmiQUicTZQb+aadBTNKKyY1cYBW232iCOniWMRudo+YItfyOH1+gN2h1OiQ2LI2eb5IqyeP+61J4MpjrzPYqA5lriNX15wPJ0POmzHNzHfz1fxVhP5oMhsNudJuLJueaZHPVxPdot9LoeoZBBTjUed2uF+sSboqYY9MRPLcfOy58d1sPCM5cO5njeVxc1gs950zacrHKXmIHrtH52gzFJb/zJ4FN9lzvCRoRUWEwOfBQ8WvQ8VzDL4VD+LcAUQzpANvIsCQg4kMQUMlrwAN2gPg2XpKlhVFCAAAJiBYQosAidgyEKXAInQFgyGILBsDIXBiEKFgIlQFiGPYzisBYdBUE4xjCgiTi2EKVBuM41A2NwLABMEwoyGU9BCHwbBCAEsghKgasiKgYVBXpUQqIABWQHgAGsQAQABzByzDZGhbIAW3Mv1LOQciDTZMxqIZNkCLgMwAEJAuASyzCpWyBCogA5cK/OQekqL4KkwDZZyqSolK0qo5AYBgekAE81SogBJBAqLgJyDSo813LgLgqMFA1YrgKiQD4KjRSGsAQHcoU+oNZBBVau1ctG/qhoKvyxoAM1moa2VWsxZosCapqFUa3Nm+bOuQbqGoAEROwVRpy2qyrgeBLvOrq4DO7bcvpNltTgMAqJoF6CqKkqytS76GvMn0gA=="
+ },
+ {
+  "id": "lmd-000NM6",
+  "title": "Angel Wings (Pointing Differents Sudoku)",
+  "author": "clover",
+  "types": [
+   "Other"
+  ],
+  "difficulty": 3,
+  "rating": 86,
+  "solves": 62,
+  "published": "1. Juni 2025, 02:36 Uhr",
+  "source": "https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=000NM6",
+  "data": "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="
+ },
+ {
+  "id": "lmd-000LRM",
+  "title": "Position Sums Thermo Sudoku",
+  "author": "clover",
+  "types": [
+   "Thermo"
+  ],
+  "difficulty": 4,
+  "rating": 93,
+  "solves": 31,
+  "published": "26. Januar 2025, 12:53 Uhr",
+  "source": "https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=000LRM",
+  "data": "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"
+ },
+ {
+  "id": "lmd-000LDL",
+  "title": "Ascending Starters Sudoku, 2025",
+  "author": "clover",
+  "types": [
+   "Other"
+  ],
+  "difficulty": 4,
+  "rating": 94,
+  "solves": 37,
+  "published": "1. Januar 2025, 10:47 Uhr",
+  "source": "https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=000LDL",
+  "data": "sclN4SwJgXA5ADgpgOxgQwBwDZ2oJwAYBGcAjAEwAsRArLtnCQWZWcQMxhkBmRqAxvlABoeAZwjoyQuBADa0gfIXyAugLmKFKteoGbty1Xp0G9uk8e2mLKgE5TZ03ANybHRFwJKaiTrwLervT1USH2C/TRDPTQcBFncyd0pfOICBBNSksJTpEPScgSTox3R3AHZ3VF8S1PLUyrDq/Nr8yuiWUOl2/06PTQlnVQluiSDpSg7x7vGo1R7s9rz2zOkJbIk8iWXx7PG88cLZ9sb25vb6lYFGiWaJc/HG8ebx1tn0Drfut9HSjp/un9GqA6QO6QJmsje2TeeTeyx+2R+eR+yyB2SBeSBBwhl00b2ab3OP0aP2aP3OQMaQOaQNaKgArjJgDwADbIYSiKD4AD2yGsYAAtDAucIQAAXEBchCCHgkaAAYgAYkrlbhcNLRTIyAA6XY6lQAdwgRG8AAsjUQAL4qLmMqDCUXWLkAazg/P14FFJqgEEcUDAXIAtiAEMgEKL+fg2XBmcG4N6oMhmTATchCOKeIIOKIyLgtUDRVJ6EINdJ+bnyE49QIzY5DbgLQJgHaHc7Xe6wJ7vb7/UGQ2GI1GYwg49BE8nU3B05ns7n84XHDwS2WtRWiFWawI6w2m/bHS63R6vT6BH7A8HQ+HI8Jo7H42OU2mQBmBFmIDm8wICxAi4uZMuKyQ67HlujbNnubaHl2J49ue/ZXjew53kmD6Tk+05vrOn5SFAAD86oyIBpRvNgQG1j625ga2B4dke3Znn2l6Dreo7IROU4vjOH5frh+ErFqRECMumQbiBO4tvu7adsep69heA7XkOI4Jqxj7Pq+75ztAeHFjIlD8W8QkqCJ5GgbuVGSbR0H0XJ8GKUh46qehGlYd+4y/tIJECSwpGbiZYngdRUl0bJcFMYhLEOahamcZpJBuSWnmwj5omURJkHSTBDHyQhSn3mxaEcRhXGFvFMiJZcyV+alEE0VBMmwYxCnMcpkXsepmHcdp7nlaglX1ioPDIIyABu0DCFyzJ0uKkoQAABCwpDYIwqBEagjAsOgpSLdgREkNwTAsCQK1ECw2DoEwJ2MER2CoHF6A3eQpQLege2lJQLBkDdy33SQC2lKU2AfagpDnVA26jVA4qisyUizQAgsIPCIGAwYAOazQAyqKvIFtYwgCLN9BxWDjYQ8gU0mly1hzSyXLDXA1gAIQk8AEPWHSMOiLNAByVMBoms3CHS/pOnSs3s5zs3IDAMDMgAnlqs0AMKTXAwizVyU0imAcAaxws2errqPWOAs3Bijg0FgbJq60LAZ69buuIOKtizTwkriqjdKa+r7MIA7wY8LYbJo7NKOo2K6vBtbyCiuLXL6hr1huxNdIBv7nqx4L2PWKKUcZzbbvRsybvMsKatx6KXKO6XdJwIrCpU2bCD2qGSME4bs0ADpQPQPdS9y9Pi0QPBEM3Fux2rMeV4XfsBwgQdwCHCDo+HkfT9nOP58Po9SwgYCzajXJT/6+oIPqvJgPjs0puryAG1y2Ml3bDv0IrOG11PAZ0vas2ELNcAxQ22TvQJOhM9KzTBkoC0QA=="
+ },
+ {
+  "id": "lmd-000GTY",
+  "title": "Pointing Digits Sudoku",
+  "author": "clover",
+  "types": [
+   "Other"
+  ],
+  "difficulty": 4,
+  "rating": 96,
+  "solves": 87,
+  "published": "3. Februar 2024, 20:03 Uhr",
+  "source": "https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=000GTY",
+  "data": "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"
+ },
+ {
+  "id": "lmd-000G2K",
+  "title": "Ouroboroi (Quadruples Sudoku)",
+  "author": "clover",
+  "types": [
+   "Quadruple"
+  ],
+  "difficulty": 4,
+  "rating": 94,
+  "solves": 97,
+  "published": "5. Dezember 2023, 08:05 Uhr",
+  "source": "https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=000G2K",
+  "data": "fpuzN4IgzglgXgpiBcBOANCAhgVwC4AsD2ATgiAMYA2eAbjAQIQioEZkxgxbEByhAtmmQAIwGACZ4A1hgFMWYAWgAOCsgE8AdAIAiEAOYQsciADsBAdxz6YAkhALlWAnhjBZ5SmGgJC8PGOZpWxgK4VgBmeBheJDBkZHLCBIkRRiLGOsE4aK42diwaDCA6BBAiCADaZaB61EYACjBGNmQAsp7iYAhGzGQAvshVEDX1jRAtbR3wXbF9A0MNTa0E7Z3dM4WDDcML4yvT/etzI2NLE1O9+9Wb86OLy5OrFxt118d3Z2uXz0e3pw+zV98dvdpgBdZCVA4A7YnXbnf5faFvP6QhE3IHvR6HRG/PbwrZomHAuEo/GvHHEz6kn6wj5PKno5GUl7Uok9MEQpmAwkYvHMhm4kl87mMulCpECznYmmYqEE8UU0Vc+W0rFy8kq2Vkmns3lK9Uy1Fa1kG+nCiWKqXG3WWnmCvXS61qh12m0i1VG946l1Oq3ej1uzUs22Sn3Bi2hgOGoOR03Kk1i/WO/2g8FJ6Pm93phWZ/nZwO5jVRgvx+2+kPJvNFs2V2Pqr3lrOF2vOhvFtNtv2NkuujP56tNhMt8MVtmpzsd1v97sR3tVuPtqcL+fjxcr5eT5X14ddpeJtd7jcH7cT4+rw9DnNn0+bsEgACOGDQIiYyjg8Ah0ViEzKIAASgBmABhAAWAoAMAgBWMDgJA6DIJAW9KH4DBWHKABGZB/xBNZPzico/xg/84NA1BfwgwCiNI8jQMQ5DUPfAAmZBgOw/ZcO/P8ADZAIADjA7jEDAgB2XjhMAwTaLIFDv045AhNY0B2Pw38eMAziwNUoSwMQNTtMArTJOk8oIOQTiFNIGI8PfP8RL40iRME0jVLsv9VIk1AkKk+iygwrCcMsjiVP0jTRNInStLC0TDO8njkEQcylOs38RKg+zdKc+CMvU6LvyEuKEoC5S0IosDipIv8GJK0jKpojy6O/DCWP8r9lKAtCwKAhi4Pa0iYK6nLyiYvy2MKpLyIiv9yJc39uImmaorqrzv2A5AeIKlqxvSybgtI7j1N24KBvfPL4uaqyf3m1KuK25LMps3SjrKf9VvW86CMArreqq7bPu2ojHqYsyzsCyqeoqj6OsAsHwP6xajPfDCINewLit+39iso8G0cq/64e8pikeB5SarAyqrvA8rwKgx6MIY7Db1SMA0AAIxYEQKD0EhylvLAmBgEg0BSEoslYPAFCwCA8CMb9sKAA==="
+ },
+ {
+  "id": "lmd-0004UG",
+  "title": "Two stealth bombers crashing into each other, with tea sandwiches",
+  "author": "clover",
+  "types": [
+   "Killer",
+   "Sandwich"
+  ],
+  "difficulty": 5,
+  "rating": 97,
+  "solves": 31,
+  "published": "1. Dezember 2020, 20:07 Uhr",
+  "source": "https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=0004UG",
+  "data": "fpuzzlesN4IgzglgXgpiBcBOANCALhNAbO8QBUB3AewAIw0YBDLNAC1ICNiBbRmAJzFIGMOqwdCADpRIVFQCu9YhwQgeWYgDdO4kB0k4wMNPNHCAdgHNSEQ2jLUeDYvU7JShTAxgAPAA5LIxQ9yqGACaklFTkAYHONjBgADqG8QC0pABysiw05JKBxADWkqSa2qRUHl4AnsLxSaQAIhDGmNzmJbxUxjCkGeWkhnaFMB7UaCVBXZIUWSwhZPakyjSSneaBEDxUlIFVCYbJKZJsnNzE0pCBncQAZiF0ncYcEMEraxudc2AHpFc3nauNaNxYuAIlFboEgUxdIQYDBDD9SABGUbBOaIMxw+gbQrEQhfDi8YhYA6GYSkdT3R4IADaVOAAF9kPTGQymayWezmQBdZC0jls5kC/n07m8wV88VikVCiXSrk82UK8VSmUqyXy1WKuWizWK5Vi/W67kgXIQLA4DjrDrU0A8GBmsDUkAAJQA7ABhABM6idAA43QjvX6vahfW6AMzexCekBGhZE3AgD0BlkKO1YB3wKnOhFun3ej1ul353PFxDesMl2OLBMegAMIBTtvtjqdOYArMWACzFjshivdvtu3vOztugcjocx1BxpbyMNlxtpjNZp2j4MTiNV+PyBHdxfNzPO90ANkDbtPW9neDz+/TLbb5+9D6LIYfedfbrLIePj+/he9P55peNYLkaYAgmsdAfCw1qpma8hOrW/rqDOCYdreCFIRG07VnODaMnBWCYSWOHbngp4YXgrZuvWpFXiARaUc6Fa0SAqHyAuBFNkRVEPqx7F4OhXFpgh7r8bheCMcJ8FUVG4lkSAN6cnSQA=="
+ },
+ {
+  "id": "lmd-0004RX",
+  "title": "Asterisk (palindrome killer sudoku x)",
+  "author": "clover",
+  "types": [
+   "Killer",
+   "Palindrome",
+   "Diagonal"
+  ],
+  "difficulty": 4,
+  "rating": 94,
+  "solves": 92,
+  "published": "23. November 2020, 16:01 Uhr",
+  "source": "https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=0004RX",
+  "data": "fpuzzlesN4IgzglgXgpiBcBOANCALhNAbO8QEEw0YAnCMAaxFQEMBXNACwHsSEQBjLZgN1OpAk6OMDDTsAtAAIAcqwC2NLFLB0AJswp0pQkVJoAHA1gCeAOikAdAHbSAIhADmmMFMUmp15mh0wDMGh8lZmtHKRhMRlI3GghrKTUIGkcQpTMbeycXKTj9KQ5kmBiPLx8SPwCg6zU3OiIVOnkpNGZmqKkeJToiuMSC4jULDKkHZzRXYNC8x3KPLDiigDMFPIMlXpJmeRgLARmINQQAbSPgAF9kc8uLq9ub++uAXWRTh7vrj/fz59fPkE6sN0EAAmVDOPjWBBoIQwN5wz5nH5feHIp4vVG3f5dXAARjBEAhUJhKPuSJJCIp33R5K+WMBuAAzPjCfBod04WTKTTSdSuXy7o9niBEslUlgANRE7qoEUpaxKCRSmCoNbzaqbbbHUBqmBgY5HEAAJQA7ABhABsAkN5tNAFYrWaACxWm0Mq2203O1CGj1u72O01+o0B52Cm4gHV6+AnI0Mz1WgP271xy3+03G90WzMZ702nNGm2WsNCigQLA4EgFRy4U6cGDlqMGw0ADlNzatrcQVsQbe7pq7QoBQLwOPb4Y49awjaNONNOKts+BVuBc+XpqXg+x7FHIHHk+nLcDfbdm/p27de4bxxn6bXGdPw5AOIvlzrV+jRtbSaNPftD9wT5LpeU7Xoas7fmBWbeiuRaoEOAE7sBB4el2ub9iA/7sF2iJnEAA"
+ },
+ {
+  "id": "lmd-0004ME",
+  "title": "Carry the Three (two-digit arrow sudoku)",
+  "author": "clover",
+  "types": [
+   "Kropki",
+   "Arrow"
+  ],
+  "difficulty": 5,
+  "rating": 97,
+  "solves": 33,
+  "published": "30. Oktober 2020, 18:10 Uhr",
+  "source": "https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=0004ME",
+  "data": "fpuzzlesN4IgzglgXgpiBcBOANCALhNAbO8QGEBDAJ2IE8ACNACxgoBVriY5VCBXGge2IRAGMsXAG4xeqYuxxgYaPgDkeAW0JYKYdgBMuAa3YVJ0ioQAOJrGQB0AHQB2dgCIQA5pjDGht58dvHSXAHd1diUqLipaCmFVdjoIXxo6fh5mMBMuW014734IYkEYSwoAdVoEyNz8nApk2zRCePc0APCs1zQwZAMYQk0ImFDCd0J1bOrmrgBaNswKWxCAIzEKADNiLlCcFbQwgxdqNCK7O0Y6CYoZjvUYExJCNBg+hcoRgOpMOm0drJWV5eeKDAAB6EfjYSgARiKIFQzmIEE0CAA2kjgABfZDozEYrG4nH47EAXWQqIJeOxFPJ6OJpMpZPpdJpVIZzKJJNZHPpTJZPMZ7N5nMxIGiWFiCAAzLCIKJbAg0JIYGjuXSVZzlYK1cSQD8/sxbPxcKiBDAsFgwMiQAAlABs+HFMKttoALCBCUq2P4AsjQFh4jBzfAUVaIfgXahLQAmO0Oy3i/ARmNx+3hqNhq1xtOx/AAVhjUdzhK1BtNAaRwdDMZDBZxIF9tn9yLLlqd8Zj2db4fbEJjtu74dtCfDAHYO1aR32rQAOfDdwuoYtmi3NmcxlsJt1CusNwNNkOD8vJq1R/eRlfhuOzosmxeB8sTy17101relpstodt/Af/tfmMj79jvgk49kBn6IK6V4lku76rqBG4+n6r7luBKb4Ch6ageGLboZa7bAT+OEjuBc7GlBt4PphyFPpuiGNuW1p5vgDHnkxia/qhAGnvhGHEZBN67qx4Yhh+8G1rRO5WogaExtOOHTtxlrTpxUnKYJU6sSRC6lpJlGWlJxHPuJQZ6aOJn3tOJ7ToeikVuGUmZlJubhtOBZ8dpJknlJ9qiS+dHLsxVrtgFNpqZaI7BSOTmOjmf4Vpp17uS2UX+dRCH1khy7We21m2tZI45bZgWFbhMXxWRb7RlhcVKmiQA="
+ },
+ {
+  "id": "lmd-0004IA",
+  "title": "Thermo Arrow Sudoku",
+  "author": "clover",
+  "types": [
+   "Arrow",
+   "Thermo"
+  ],
+  "difficulty": 4,
+  "rating": 97,
+  "solves": 23,
+  "published": "15. Oktober 2020, 00:54 Uhr",
+  "source": "https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=0004IA",
+  "data": "fpuzzlesN4IgzglgXgpiBcBOANCALhNAbO8QBUALGAJwFsB7AAgEESSKB3KgZQFcATCgazZFQCGbNIQokEIAMZYKAN1L8QJNjjAw0EgLRUAcmLICsVMJx5sqy1VQEAHG1gCeAOgA6AO3faAIhADmmMGsZN19rKhFSSjJ1UmM0EghJbAcqCDdJEhgBNWQ4gRIMEOs0cOIqACMVcqoYNw5XDzdvPwCgiiKBN2t6JmM2MnDqCKoOFpK00pgqSTFMsBt20aLJCBJpGCcqH380QMN20M7uhmZJI8ybLJLsqmDDwIiUinKYJ4iSPq5eCxUYME3FL4EhwEABtUHAAC+yChMOhsIR8KRcIAusgIcjEXCYSBZIY2LgAOyofzyNwIeIEzFItEY7FYhnU2mM+nUnF4rAEhAAJhJEDJFOUMBp6JZYqZorZ4tZzKlcplktZSvFsuV8sRKLR6GI5Ao0TQCngEJAWDSfzBoJAACUABwAYUJiitiAdTpdNpAmvhJrNYAt1vtAEYnYS7cHUFbQ9zPSjvaa3OajZardy7YgnYG0xm7R6vTj44nwdbMwBmJ2pssRkt2yvW6vRr1a/InMGgAt+pPFu3RiOp8N17sx1CSGBYLAd5OZhtx33+q0AFkHEYArGGnQA2Qea4ej8dg62L6f52edq2Z5flu3zp3Vi/bqS7iddu8zhMT5OLi8rq8bu13rUjmOT4Ln+nqvoWyahh6Eb2umEbukOD5AfukY5mBx5vnO1bQdaqaOhGma5gBj4odh6FtieRbOkuAY1iGW7EchRrWi6R4UZhp6bjhVqrnBB5ofegF7sxVpceRPocVRoZfrR65uqBgkkSJ0nie2c72teEahrWok/opTHJhpqmUcmm74daq7mSBcn6cJpmurGsZAA=="
+ },
+ {
+  "id": "lmd-0004G9",
+  "title": "Clover's Birthday Sudoku",
+  "author": "clover",
+  "types": [
+   "Killer",
+   "Little Killer",
+   "Sandwich",
+   "Other"
+  ],
+  "difficulty": 3,
+  "rating": 95,
+  "solves": 60,
+  "published": "4. Oktober 2020, 17:55 Uhr",
+  "source": "https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=0004G9",
+  "data": "fpuzzlesN4IgzglgXgpiBcBOANCALhNAbO8QCEIAnNACwBMBDATwAIBlAV3IHsBrRkVSxslohCADGWFgDcYA1EUY4wMNIICSaAORhaAWzoAjYmSrUAhLXy9amdbRnkYtNC1qUwbJ7SyVydUpKcBzGAA6YIAdADtwgDl+TUosBmZ2RmtZGA1KAAcMrGpAhkdWN1E0WhYAM1KyXxk5eHDw+gAVAEEAJVNmxsaAGQBReFoAZnSw8loAJg0hSjCwlhKHRiFSJzDqAHcfIjsIMPsfWj8iCHJkWhgJPfIISj8WMLicvIAKADF+CzCwNBmhGDO0OtHJNSkR7EChlMZqoFiwlitrrd7o9qGcZmNKBNVhihrRpmEYbQdHZPAArSh/MIlD6Iu4PLA5JzkcmUtCBACUtHqYXozUiABEAOpKADCAAkBo0DmB0esIMs8VhGHZnrs8SwlZo9gAOTl+CASDRVWhgRiaUoVY3XfVoDQy0Zy5YwMbEwEwGB7Y0ARmx+zsiE++0oJSEGrNYTy3IA0kpun12iLmgBxfq0KV2MJm4lgtXGhwZdwwMoh/hhXzlNzTAKHA1pP0ms0W+vWzAaXOkYN425BWj8iA2qGzebWGAZGCduVkNWYqtBbndJRdPq0GNx3qtSUHETKjQZFi7DBhPz2RyY2nI+K7a7TNB2Y2m80Vlu2pyiI9Bkrn+l5PsD1/3Y8zxuOk4i0GgRzHYM0Q0N9AKNHw6DKDVRHWWg5iIWJ4lNVgOBSOQ8i4EAjhOBAAG1SOAABfZAqJo6jaIY+imLogBdZAKOYhiQDEOJlQQQZUH1S4EDQGQYE47jeNwcZBNrMIRLEzimLYji6LUxj1KUlSNJ0pTNO0vTdM01j2KMsytNMwyrP0yzjPMmzVPs8yWLYkA2AgBlJFnMjQD+BkwDIkBWgAFhFABWQiQpFAA2SKwpFcY4pFQYkuCpKItQVp4ti1yeKVXAQEGRL6OEGB/MC1ovXCyLxmqzLatizLBhiyLmoAdhAXKpMEIqQBKvysAC+BSKCtqEsisaUsy7VxsyxARS9SL5sSrr8p64rXKwTBsBgdzPKIB8fNKhlBCykUAAZCIGoaRqixamtmoLaqmoKqrS1zrm2IQMHuQQAFVWkIvK+LwXr+rKrBTtCr1LtQa6KvixBIuikVtQmkUOumlq5uqj7iBgb6IF+vB+W6IHutB4qaOOyG8Fac6RTSuGIZu166qe7GgvayLQrRzLEc61BPoJn75JJwHUGBgqwepgbTtqmGrpZirmqRzLeaSzGgpRxrRvZ1oZqZoL5pSvGvtFwRSfJtbKb61z7XIR1SEO4bfIh06Gb5ySbcKjbKKAA="
+ },
+ {
+  "id": "lmd-0004FJ",
+  "title": "9-Digit Cage Sudoku",
+  "author": "clover",
+  "types": [
+   "XV",
+   "Killer",
+   "Thermo"
+  ],
+  "difficulty": 3,
+  "rating": 95,
+  "solves": 85,
+  "published": "30. September 2020, 21:07 Uhr",
+  "source": "https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=0004FJ",
+  "data": "fpuzzlesN4IgzglgXgpiBcBOANCALhNAbO8SIFoARCAc0wAIBhAQ1JgoGUBXAEwHsBrZkVG5tAAt2AJwQgAxlnYA3GGNQjmOMDDTiCFAHKiAtjSwUwbLswpKVFGgAdrWAJ4A6ADoA7N5oAqAd3YUJMFhYYBTemIJWrhQAGhQARmreMDBRQjC6RswZaH4AjAAMjhQAFDpoVkEU1jQQIiFCNOXG2Xn5ViIM+iKcMKyOAJQUbh4UJORoIQbsrqRWFGkiuuy6avJGaCIQEtj2FBCuEh00qsjrNCIYM1blafHKcRQpfcOummOYIfq7ruzlHdYwRqhcL7OYSOgwRy8ECkTasBAAbQRwAAvshUei0RjsVjcZiALrIZF4nGYsmk1GE4nkkm0mlUil0xkEonMtm0hlMrn01nc9ks6n89mcmmi4WE9CCeRLFZoeSI0BYfYwMCIhEgABKADYqAAmaHaqgAZgNOoALAaAOxUC2oDUADhtIHx+KxICVrhVas1RqoAFYDWb/Qa/cG7TqAy63R6vfAkZrclREAbE/aU1RLc7Xej3crVXH1RrrbkDY6S1GJZwIEF5OD6ArJIFgojNTr9Xbi1a9V2TXay6Xu33jQPbZrEFRy26AkF84XfQG7UHRxqgwvNUGtSGnXbQ5vw8P98vrRbs6Bp8245rdUmDb7k4ubzvH63n0XX4772OqGm7ePk6fGxnFsNUTNcQKoPcEwzA1r2Xa8wOvSCNV9XsfW3NDNwA89Zygn8oM/DVr0zO1rzw5DoLtX0yKDYj12/LdMywpscPA9soNQ8C4MHK8DzQktKO4ldBKDE1XQlAAPGQG2w4Dxw48d9QlGQDGYXAQGiEAp2Y4CdSQiNnVQZSsFU8QNK0oDL3AjjExPQyVLUsycxkyzHTI600yU+zTM0pztMskTA27TzjIcnyzz8wsdTInVGLskLvJRV0gA="
+ },
+ {
+  "id": "lmd-0004EM",
+  "title": "Semi-miraculous Sudoku",
+  "author": "clover",
+  "types": [
+   "Kropki",
+   "Thermo"
+  ],
+  "difficulty": 4,
+  "rating": 92,
+  "solves": 54,
+  "published": "26. September 2020, 13:00 Uhr",
+  "source": "https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=0004EM",
+  "data": "fpuzzlesN4IgzglgXgpiBcBOANCALhNAbO8QGUYBbCAWgFkIAnAQwGMcACfAVwBMB7AaxZFRpZoAFhyoIQDDgDcYY1FRY4wMNONKMAcqKI0sjMO24tGCpYxoAHC1gCeAOkYAdAHYv1AEQgBzTGHNYOZy9zRmFZIg4iFVl9NCoIOmwbRghnOioYGmVkWJoqDCDGADMqSNChGEYAI0UqxhhnNjsXN0YAQSw9CxpqPw4ixjpA5TpBCBlGUWEOL0DdW3M2ACt6BrRGNm9fcwzGHSouGDZGAHdMIVOhTEq6agYYMAc+EC94tgQAbQ/gAF9kX/+fwBwKBoMBAF1kN8wSDAXDYb9IdD4TDUSikQi0ZiIVDsXjURisUT0bjificcjyfjCSjadTIegKlQIlE0LJPqAsKkHp8PiAAEoAFgAwgBGZ78gDMYpA4PBQJAXOcPPgXwFAFYZah+QA2GVyhVKlVq/kADi1AoA7Pr5f9FdywLyBYhhQAmCUu8UGu1Gx2qvn8l3qj3CnWy22ch1OwPC00hy3hw1R/0CkWICWa9PeyPKv0m6Xp7Wu4VZiP23PR0UliVVuPZ8vGgNVwU14XB+u+yvCyWt90d5Mm62FgV60tJisps3V7Uusc+gdNi384te+UMzZFIqyBp0XDfCQwTp5gVV93aqtehW7o+fE/d1stsvXrDH/lV4Pn0Oyq+Hl+3t/Cgmn51j+N6qgKxbDgBWagX+4EAUBd5hk+v6vgWEppt+drPq+mYSqOWGgDh/7mlBQ6EQeYEBi6cYztWKFUc6gEhshsGvkGIaPmx/4uj2dF9tx8HmuKdGXthqE8cKLZ0T2DFwQG1oiSO+qCQGmpKUKKniYxUpLiu37ykAA=="
+ },
+ {
+  "id": "lmd-00045Q",
+  "title": "Sub-Zero Thermometers",
+  "author": "clover",
+  "types": [
+   "Thermo"
+  ],
+  "rules": "- Some digits in the grid are positive and others are negative. However, Sudoku rules apply exactly as if all digits were positive (for instance, 3 and -3 cannot appear in the same column.)\n- Within a thermometer, digits strictly increase starting at the bulb.\nFor example, a thermometer could contain -6 -4 3 7, in that order.\nA thermometer could NOT contain 3 -4 -6 7 (in that order). \n- A thermometer cannot contain both a digit and its opposite (for example, a thermometer cannot contain both 3 and -3.)\n- The sum of the digits along each thermometer is 0.",
+  "difficulty": 4,
+  "rating": 98,
+  "solves": 20,
+  "published": "20. August 2020, 22:35 Uhr",
+  "source": "https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=00045Q",
+  "data": "fpuzzlesN4IgzglgXgpiBcBOANCA5gJwgEwQbT2AF9ljSSzKLryBdZQmq8l54+x1p7rjtn/nQaCR3PgIm9hk0UM6zR4rssX0QAFwAWMDAFsA9rpjqd+UABsIAOxhh8eEACUALAGFnIVC9cBmT0593f0dAgFZgwIA2CNcAdmC3aK83cNpaChBLGzt4AidI1wAmYNDfEqCvUvDK1ySnN3ivQIAOEDSMrNt7fNrg2N6vfuqnfo9Bsq8Cv0mKntT00kzrLtyHR1LimoBGYIKd8c2nZqLgxFcd9sXOnLzHAsanUtaZxDaFi2WbtdKH72eA1yvLyFVytS4fbLdELnYIgw6OLYTJyIsbI1zzDqfKH9f6OY6/Y51PHo05BcFLSGrAHwwLTJwgumOEGopkk9rpIA="
+ }
+];

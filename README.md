@@ -1,1 +1,53 @@
-# cryptic-grid
+# Cryptic Grid
+
+A local website for solving variant ("cryptic") sudoku, for personal use. No server and no build step.
+
+## Run it
+
+**Online:** https://rorycole92.github.io/cryptic-grid/ works on any device. On an iPhone or iPad, tap Share → Add to Home Screen to open it like an app.
+
+**Offline:** download this repository and open `index.html` in a browser. Everything, including your progress, is saved in that browser's local storage. Use **Import puzzle → Export backup** to move progress to another browser.
+
+## What's included
+
+- **16 puzzles by clover** from Logic Masters Deutschland, all rated above 75% with at least 20 solves (`js/puzzles-lmd.js`).
+- **10 generated sample puzzles** (kropki, XV, killer, little killer, thermo, arrow and combinations), each checked by a solver to have exactly one solution (`js/puzzles-builtin.js`). Their difficulty stars are rough estimates.
+
+## Solving controls
+
+- Select: click or drag. Ctrl/Shift-click adds cells. Double-click a digit to select every copy of it.
+- Modes: **Z** Normal, **X** Corner, **C** Centre, **V** Colour, **B** Smart. Space cycles. Hold Shift for corner, Ctrl for centre, or Ctrl+Shift for colour.
+- Delete/Backspace clears. Ctrl+Z undoes and Ctrl+Y redoes. Arrow keys move.
+- **Smart mode** picks the mark type when you select cells, and keeps it until the selection changes:
+  - one empty cell → centre marks
+  - one cell that already has marks or a digit → full digit
+  - several cells all inside one killer cage → centre
+  - several cells in one box → corner
+  - several cells in one row or column → centre
+  - anything else → centre
+- If a digit repeats in a row, column or box, the clashing cells glow soft red (can be turned off in Settings).
+- **Check** compares your grid with the stored solution when the puzzle has one. Otherwise it only checks for repeated digits.
+
+## Settings (⚙)
+
+Eight preset themes (four light, four dark), a custom theme editor, nine shading colours (48 swatches plus a colour wheel), shading strength, and solving options.
+
+## Adding puzzles
+
+- **One at a time:** Import puzzle → paste a SudokuPad link (`sudokupad.app/...`) or an f-puzzles link (`f-puzzles.com/?load=...`), check the details, then Add. Short SudokuPad links are downloaded from sudokupad.app. If the browser blocks that, use SudokuPad's long-form share link.
+- **A whole creator from Logic Masters** (needs Node 18+ and curl):
+
+  ```
+  node tools/fetch-lmd.mjs clover "another creator" --min-rating 75 --min-solves 20
+  ```
+
+  This merges the results into `js/puzzles-lmd.js`, including rating, solves, difficulty and a link to the puzzle page. Puzzles that only have a Penpa link are skipped, because Penpa isn't supported. Rule types are guessed from the rules text, and any types you edit in the file are kept on later runs.
+
+## Limitations
+
+- Only standard sudoku rules are checked live. Variant rules are verified only when you finish, by comparing with the stored solution.
+- Fog of war isn't supported. Puzzles needing negative digits, shading or two-digit cells (for example Sub-Zero Thermometers or LITSdoku) can be marked with colours and pencil marks, but the app can't check them automatically.
+
+## Credits
+
+Puzzle-format decoding (`js/vendor/sudokupad-format.js`) is bundled from [sudokupad-penpa-import](https://github.com/marktekfan/sudokupad-penpa-import) (MIT licence, see `js/vendor/`). Puzzles © their authors, imported for personal solving only.
