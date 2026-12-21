@@ -38,7 +38,7 @@ Kropki, Full Kropki, XV, Full XV, Killer, Little Killer, Anti-Knight, Anti-King,
 - Select a cell with a digit to see where else that digit is: placed copies glow green, cells with it as a corner or centre mark glow teal.
 - Digits are centred by their actual shape, and Settings has seven digit fonts (Standard, Rounded, Serif, Classic, Geometric, Typewriter, Handwritten).
 - Placing a digit removes the corner and centre marks it rules out in its row, column and box (can be turned off in Settings).
-- Corner marks move out of the way of killer-cage totals, and kropki dots keep their real black and white colours in dark themes.
+- Corner marks skip any spot covered by a clue (cage totals, quadruple circles, kropki dots, X/V and other clue text), and kropki dots keep their real black and white colours in dark themes.
 - **Check** compares your grid with the stored solution when the puzzle has one. Otherwise it only checks for repeated digits.
 
 ## Settings (⚙)

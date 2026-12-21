@@ -203,27 +203,64 @@
       <g class="l-over">${st.over}</g>
       <g class="l-digits"></g>`;
     const L = name => svg.querySelector('.l-' + name);
-    const caged = new Set(); model.cages.forEach(cg => cg.cells.forEach(([r, c]) => caged.add(r * model.cols + c)));
-    return { svg, model, labelCells: labelCells(model), caged, layers: { paldefs: L('paldefs'), colours: L('colours'), select: L('select'), errors: L('errors'), digits: L('digits') } };
+    return { svg, model, slots: cornerSlots(model), layers: { paldefs: L('paldefs'), colours: L('colours'), select: L('select'), errors: L('errors'), digits: L('digits') } };
   }
 
-  // Cells whose top-left corner shows a cage total (or a small clue there), so corner marks skip that spot.
-  function labelCells(m) {
-    const out = new Set();
-    m.cages.forEach(cg => { if (cg.value && cg.cells.length) { const [r, c] = [...cg.cells].sort((a, b) => a[0] - b[0] || a[1] - b[1])[0]; out.add(r * m.cols + c); } });
+  // ---------- corner-mark placement ----------
+  // Corner marks go in CtC order (TL, TR, BL, BR, T, B, L, R). Any spot covered by a clue
+  // (cage total, quadruple circle, kropki dot, X/V, other clue text...) is skipped and the next free
+  // spot is used, with a few in-between spots as spares. Worked out once per puzzle.
+  const CORNER_POS = [[0.2, 0.2], [0.2, 0.8], [0.8, 0.2], [0.8, 0.8], [0.2, 0.5], [0.8, 0.5], [0.5, 0.2], [0.5, 0.8]];
+  const SPARE_POS = [[0.2, 0.35], [0.2, 0.65], [0.8, 0.35], [0.8, 0.65], [0.35, 0.2], [0.65, 0.2], [0.35, 0.8], [0.65, 0.8],
+    [0.35, 0.35], [0.35, 0.65], [0.65, 0.35], [0.65, 0.65], [0.5, 0.5]];
+  // Inside a killer cage the dashed outline runs near the cell edge, so marks sit further in.
+  const pull = ([r, c]) => [0.5 + (r - 0.5) * 0.73, 0.5 + (c - 0.5) * 0.73];
+  const MARK_HALF = [0.11, 0.085]; // half height / half width of a corner mark, in cells
+
+  function obstacles(m) {
+    const out = []; // {r, c, hr, hc, round} boxes in grid units
+    m.cages.forEach(cg => {
+      if (!cg.value || !cg.cells.length) return;
+      const [r, c] = [...cg.cells].sort((a, b) => a[0] - b[0] || a[1] - b[1])[0];
+      const w = (String(cg.value).length * 14 * 0.58 + 6) / CS, h = 19 / CS;
+      out.push({ r: r + h / 2, c: c + w / 2, hr: h / 2, hc: w / 2 });
+    });
     [...m.underlays, ...m.overlays].forEach(o => {
-      if (o.text === undefined || o.text === '' || !o.center) return;
-      const [r, c] = o.center, fr = r - Math.floor(r), fc = c - Math.floor(c);
-      if (fr > 0.02 && fr < 0.4 && fc > 0.02 && fc < 0.4) out.add(Math.floor(r) * m.cols + Math.floor(c));
+      if (!o.center) return;
+      const [r, c] = o.center, w = o.width || 0, h = o.height || 0, txt = o.text !== undefined && o.text !== '';
+      if (w >= 0.9 || h >= 0.9) return;                          // cell-sized backgrounds: marks sit on top
+      const centred = Math.abs(r - Math.floor(r) - 0.5) < 0.12 && Math.abs(c - Math.floor(c) - 0.5) < 0.12;
+      if (centred && !txt) return;                                // bulbs, arrow circles, odd/even shapes
+      if (!txt && Math.max(w, h) >= 0.5) return;                  // shading patches: marks sit on top
+      let hr = h / 2, hc = w / 2;
+      if (txt) { const fs = (o.fontSize || 16) / CS; hr = Math.max(hr, fs * 0.42); hc = Math.max(hc, String(o.text).length * fs * 0.3); }
+      if (hr <= 0 || hc <= 0) return;
+      out.push({ r, c, hr, hc, round: !!o.rounded && !txt });
     });
     return out;
   }
-  // Corner-mark positions (CtC order): TL, TR, BL, BR, T, B, L, R, then centre-ish.
-  const CORNER_POS = [[0.2, 0.2], [0.2, 0.8], [0.8, 0.2], [0.8, 0.8], [0.2, 0.5], [0.8, 0.5], [0.5, 0.2], [0.5, 0.8], [0.5, 0.5]];
-  const CORNER_POS_LABEL = CORNER_POS.slice(1).concat([[0.5, 0.5]]);
-  // Inside a killer cage the dashed outline runs near the cell edge, so corner marks sit further in.
-  const pull = ([r, c]) => [0.5 + (r - 0.5) * 0.73, 0.5 + (c - 0.5) * 0.73];
-  const CORNER_POS_CAGE = CORNER_POS.map(pull), CORNER_POS_CAGE_LABEL = CORNER_POS_LABEL.map(pull);
+  function blocked(obs, pr, pc) {
+    const [mh, mw] = MARK_HALF;
+    return obs.some(o => o.round
+      ? ((pr - o.r) / (o.hr + mh)) ** 2 + ((pc - o.c) / (o.hc + mw)) ** 2 < 1
+      : Math.abs(pr - o.r) < o.hr + mh && Math.abs(pc - o.c) < o.hc + mw);
+  }
+  function cornerSlots(m) {
+    const obs = obstacles(m), caged = new Set();
+    m.cages.forEach(cg => cg.cells.forEach(([r, c]) => caged.add(r * m.cols + c)));
+    const slots = new Array(m.rows * m.cols);
+    for (let i = 0; i < slots.length; i++) {
+      if (!m.playable[i]) continue;
+      const r = Math.floor(i / m.cols), c = i % m.cols, inCage = caged.has(i);
+      const near = obs.filter(o => Math.abs(o.r - r - 0.5) < o.hr + 0.7 && Math.abs(o.c - c - 0.5) < o.hc + 0.7);
+      const cand = [...CORNER_POS, ...SPARE_POS].map(p => inCage ? pull(p) : p);
+      const free = [], busy = [];
+      let stdBlocked = 0;
+      cand.forEach((p, k) => { const b = near.length && blocked(near, r + p[0], c + p[1]); if (b && k < 8) stdBlocked++; (b ? busy : free).push(p); });
+      slots[i] = { pos: free.concat(busy), cage: inCage, free: free.length, stdBlocked };
+    }
+    return slots;
+  }
 
   function pie(cx, cy, colours) {
     const n = colours.length;
@@ -304,8 +341,7 @@
         }
         if (cell.corner && cell.corner.length) {
           cell.corner.forEach((d, k) => {
-            const lab = board.labelCells && board.labelCells.has(i), inCage = board.caged && board.caged.has(i);
-            const pos = inCage ? (lab ? CORNER_POS_CAGE_LABEL : CORNER_POS_CAGE) : (lab ? CORNER_POS_LABEL : CORNER_POS);
+            const sl = board.slots[i] || { pos: CORNER_POS, cage: false }, pos = sl.pos, inCage = sl.cage;
             const [pr, pcx] = pos[k] || pos[pos.length - 1];
             dig += `<text ${centred(d, x + pcx * CS, y + pr * CS, inCage ? 15 : 16.5)} class="d-corner${inCage ? ' d-corner-cage' : ''}">${d}</text>`;
           });
@@ -369,5 +405,5 @@
     return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${opacity}"/>`).join('')}</linearGradient>`;
   }
 
-  window.Render = { CS, clearMetrics, shade, metalGradient, createBoard, drawDynamic, thumbnail, cellFromEvent, setTheme, parseColor };
+  window.Render = { CS, clearMetrics, cornerSlots, shade, metalGradient, createBoard, drawDynamic, thumbnail, cellFromEvent, setTheme, parseColor };
 })();
