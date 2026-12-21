@@ -432,6 +432,7 @@
       G.lastClick = { i, t: now };
       const multi = e.ctrlKey || e.metaKey || e.shiftKey;
       if (multi) { G.dragAdd = !G.selected.has(i); G.dragAdd ? G.selected.add(i) : G.selected.delete(i); }
+      else if (G.selected.size === 1 && G.selected.has(i)) { G.pendingDeselect = i; G.dragAdd = true; } // tap again to deselect (on release)
       else { G.selected.clear(); G.selected.add(i); G.dragAdd = true; }
       G.dragging = true;
       selectionChanged();
@@ -440,11 +441,16 @@
       if (!G.dragging) return;
       const i = Render.cellFromEvent(G.board, e);
       if (i < 0) return;
+      if (G.pendingDeselect !== undefined && i !== G.pendingDeselect) G.pendingDeselect = undefined; // it's a drag
       const had = G.selected.has(i);
       if (G.dragAdd && !had) { G.selected.add(i); selectionChanged(); }
       else if (!G.dragAdd && had) { G.selected.delete(i); selectionChanged(); }
     });
-    const end = () => { G && (G.dragging = false); };
+    const end = () => {
+      if (!G) return;
+      G.dragging = false;
+      if (G.pendingDeselect !== undefined) { G.selected.delete(G.pendingDeselect); G.pendingDeselect = undefined; selectionChanged(); }
+    };
     svg.addEventListener('pointerup', end);
     svg.addEventListener('pointercancel', end);
   }

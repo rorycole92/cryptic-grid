@@ -57,7 +57,21 @@
   // ---------- static layers (puzzle clues) ----------
   const X = c => c * CS, Y = r => r * CS;
 
+  // Quadruple circles (on a cell corner, holding up to four digits) are drawn a little smaller than
+  // the puzzle data asks for, with the digits packed closer together.
+  function quadAdjust(o) {
+    if (!o.center || !o.rounded || o.text === undefined || o.text === '') return o;
+    const [r, c] = o.center, w = o.width || 0, h = o.height || 0;
+    if (Math.abs(r - Math.round(r)) > 0.05 || Math.abs(c - Math.round(c)) > 0.05) return o;
+    if (w < 0.5 || w > 0.9 || Math.abs(w - h) > 0.05 || !/^[\d\s?,]+$/.test(String(o.text))) return o;
+    const digits = String(o.text).replace(/[\s,]+/g, '');
+    if (!digits.length || digits.length > 4) return o;
+    const size = 0.56;
+    return Object.assign({}, o, { width: size, height: size, text: digits, fontSize: [0, 14, 13.5, 12.5, 10.5][digits.length], quad: true });
+  }
+
   function shape(o, layer) {
+    o = quadAdjust(o);
     const cx = X(o.center[1]), cy = Y(o.center[0]);
     const w = (o.width || 0) * CS, h = (o.height || 0) * CS;
     let out = '';
@@ -81,7 +95,9 @@
       const fs = o.fontSize || 16;
       const col = pc(o.color || o.textColor, 'var(--ink)');
       const textStroke = layer === 'overlay' && fill !== 'none' && (o.width || 0) < 0.4 ? '' : '';
-      out += `<text x="${cx}" y="${cy}" font-size="${fs}" fill="${col}" text-anchor="middle" dominant-baseline="central" class="clue-text"${textStroke}>${esc(o.text)}</text>`;
+      out += o.quad
+        ? `<text ${centred(o.text, cx, cy, fs)} font-size="${fs}" fill="${col}" class="clue-text" letter-spacing="0.4">${esc(o.text)}</text>`
+        : `<text x="${cx}" y="${cy}" font-size="${fs}" fill="${col}" text-anchor="middle" dominant-baseline="central" class="clue-text"${textStroke}>${esc(o.text)}</text>`;
     }
     return out;
   }
@@ -225,7 +241,7 @@
       const w = (String(cg.value).length * 14 * 0.58 + 6) / CS, h = 19 / CS;
       out.push({ r: r + h / 2, c: c + w / 2, hr: h / 2, hc: w / 2 });
     });
-    [...m.underlays, ...m.overlays].forEach(o => {
+    [...m.underlays, ...m.overlays].map(quadAdjust).forEach(o => {
       if (!o.center) return;
       const [r, c] = o.center, w = o.width || 0, h = o.height || 0, txt = o.text !== undefined && o.text !== '';
       if (w >= 0.9 || h >= 0.9) return;                          // cell-sized backgrounds: marks sit on top
@@ -235,7 +251,7 @@
       let hr = h / 2, hc = w / 2;
       if (txt) { const fs = (o.fontSize || 16) / CS; hr = Math.max(hr, fs * 0.42); hc = Math.max(hc, String(o.text).length * fs * 0.3); }
       if (hr <= 0 || hc <= 0) return;
-      out.push({ r, c, hr, hc, round: !!o.rounded && !txt });
+      out.push({ r, c, hr, hc, round: !!o.rounded && (!txt || !!o.quad) });
     });
     return out;
   }
