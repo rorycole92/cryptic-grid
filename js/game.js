@@ -18,6 +18,7 @@
       history: [], future: [], errors: new Set(),
       elapsed: saved ? saved.elapsed || 0 : 0, solved: !!(saved && saved.solved), runningSince: null,
       dragging: false, dragAdd: true, lastClick: { i: -1, t: 0 },
+      cageOut: (saved && saved.cageOut) || {}, // cage index -> combinations shaded as not viable
     };
     G.cageOf = buildCageIndex(model);
     G.edgeClues = buildEdgeClues(model);
@@ -102,6 +103,7 @@
             <button data-act="restart">Restart</button>
             <button data-act="check" class="primary">Check</button>
           </div>
+          <div class="cage-help" hidden></div>
           <div class="rules-box">
             <div class="types">${types}</div>
             <div class="rules-text">${formatRules(entry.rules || model.rules)}</div>
@@ -248,7 +250,7 @@
     window.App.confirm('Restart this puzzle? All your digits, marks and colours will be cleared.', 'Restart').then(ok => {
       if (!ok) return;
       const before = snapshot();
-      G.cells = G.cells.map(emptyCell);
+      G.cells = G.cells.map(emptyCell); G.cageOut = {};
       G.elapsed = 0; G.solved = false; G.runningSince = null; startTimer();
       commit(before);
     });
@@ -336,8 +338,59 @@
       const k = +b.dataset.digit - 1;
       b.querySelector('.kc').style.background = resolved === 'colour' ? Settings.cssSwatch(pal[k]) : '';
     });
+    renderCageHelp();
     G.root.querySelector('[data-act="undo"]').disabled = !G.history.length;
     G.root.querySelector('[data-act="redo"]').disabled = !G.future.length;
+  }
+
+  // ---------- killer cage helper ----------
+  // When the selection sits inside one killer cage with a total, list the digit combinations
+  // that make that total. Tapping a combination shades it as not viable (saved with progress).
+  function cageCombos(n, total, maxD) {
+    const out = [], pick = [];
+    (function go(start, left, sum) {
+      if (!left) { if (sum === total) out.push(pick.join('')); return; }
+      for (let d = start; d <= maxD; d++) {
+        if (sum + d > total) break;
+        pick.push(d); go(d + 1, left - 1, sum + d); pick.pop();
+      }
+    })(1, n, 0);
+    return out;
+  }
+  function selectedCage() {
+    const sel = [...G.selected];
+    if (!sel.length) return -1;
+    let best = -1;
+    (G.cageOf.get(sel[0]) || []).forEach(k => {
+      const cg = G.model.cages[k];
+      if (!/^\d+$/.test(String(cg.value || '').trim())) return;
+      if (!sel.every(i => (G.cageOf.get(i) || []).includes(k))) return;
+      if (best < 0 || cg.cells.length < G.model.cages[best].cells.length) best = k;
+    });
+    return best;
+  }
+  function renderCageHelp() {
+    const box = G.root.querySelector('.cage-help');
+    const k = Settings.get().cageHelper === false ? -1 : selectedCage();
+    if (k < 0) { box.hidden = true; box.dataset.key = ''; return; }
+    const cg = G.model.cages[k], total = +String(cg.value).trim(), n = cg.cells.length;
+    const combos = n <= 9 ? cageCombos(n, total, Math.min(9, G.model.size)) : [];
+    const out = G.cageOut[k] || [];
+    const key = k + '|' + out.join(',');
+    box.hidden = false;
+    if (box.dataset.key === key) return;
+    box.dataset.key = key;
+    box.innerHTML = `<div class="ch-head"><b>Cage ${total}</b><span class="muted">${n} cell${n === 1 ? '' : 's'} · ${combos.length} combination${combos.length === 1 ? '' : 's'}</span>
+        ${out.length ? '<button class="link ch-reset">Clear shading</button>' : ''}</div>
+      <div class="ch-list">${combos.length ? combos.map(c => `<button class="combo ${out.includes(c) ? 'out' : ''}" data-combo="${c}" title="Tap to shade as not possible">${c}</button>`).join('')
+        : '<span class="muted small">No combination of different digits makes this total.</span>'}</div>`;
+    box.querySelectorAll('[data-combo]').forEach(b => b.addEventListener('click', () => {
+      const cur = G.cageOut[k] || [], c = b.dataset.combo;
+      G.cageOut[k] = cur.includes(c) ? cur.filter(x => x !== c) : [...cur, c];
+      if (!G.cageOut[k].length) delete G.cageOut[k];
+      persist(); renderCageHelp();
+    }));
+    const r = box.querySelector('.ch-reset'); if (r) r.addEventListener('click', () => { delete G.cageOut[k]; persist(); renderCageHelp(); });
   }
 
   // ---------- timer & persistence ----------
@@ -359,7 +412,7 @@
     const prev = G.store.getProgress(G.entry.id) || {};
     const started = G.cells.some(c => c.v || c.corner.length || c.centre.length || c.colours.length);
     G.store.setProgress(G.entry.id, {
-      cells: G.cells, elapsed: currentElapsed(), solved: G.solved || !!prev.solved, started,
+      cells: G.cells, cageOut: G.cageOut, elapsed: currentElapsed(), solved: G.solved || !!prev.solved, started,
       solvedAt: justSolved && !prev.solvedAt ? Date.now() : prev.solvedAt, bestTime: justSolved ? Math.min(prev.bestTime || Infinity, currentElapsed()) : prev.bestTime,
       updated: Date.now(),
     });

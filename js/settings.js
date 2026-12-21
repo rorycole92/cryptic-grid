@@ -82,6 +82,7 @@
     highlightSame: true,
     highlightPeers: false,
     autoRemoveMarks: true,
+    cageHelper: true,
     showTimer: true,
     startMode: 'smart',
   };

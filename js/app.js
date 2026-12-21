@@ -318,7 +318,7 @@
       <label class="slider">Shading strength <input type="range" min="0.3" max="1" step="0.05" name="colourOpacity" value="${s.colourOpacity}"></label>
       <h3>Solving</h3>
       ${[['showErrors', 'Glow red where a digit repeats in a row, column or box'], ['highlightSame', 'Highlight matching digits'], ['highlightPeers', 'Highlight the row, column and box of the selected cell'],
-        ['autoRemoveMarks', 'Remove corner and centre marks a placed digit rules out (same row, column and box)'], ['showTimer', 'Show timer']]
+        ['cageHelper', 'Show killer cage combinations when the selection is inside one cage'], ['autoRemoveMarks', 'Remove corner and centre marks a placed digit rules out (same row, column and box)'], ['showTimer', 'Show timer']]
         .map(([k, l]) => `<label class="toggle"><input type="checkbox" name="${k}" ${s[k] ? 'checked' : ''}><span>${l}</span></label>`).join('')}
       <label class="inline">Mode when opening a puzzle <select name="startMode"><option value="smart" ${s.startMode === 'smart' ? 'selected' : ''}>Smart</option><option value="normal" ${s.startMode === 'normal' ? 'selected' : ''}>Normal</option></select></label>
       <details class="help"><summary>Controls &amp; Smart mode</summary>
