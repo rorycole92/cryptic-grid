@@ -2,9 +2,9 @@
 (function () {
   const { PuzzleZipper, loadFPuzzle } = window.SPFormat;
 
-  const TYPE_LIST = ['Kropki', 'XV', 'Killer', 'Little Killer', 'Arrow', 'Thermo', 'German Whispers', 'Dutch Whispers', 'Renban',
+  const TYPE_LIST = ['Kropki', 'Full Kropki', 'XV', 'Full XV', 'Killer', 'Little Killer', 'Arrow', 'Thermo', 'German Whispers', 'Dutch Whispers', 'Renban',
     'Palindrome', 'Between Lines', 'Region Sum', 'Entropic', 'Parity', 'Zipper', 'Sandwich', 'X-Sums', 'Skyscraper', 'Quadruple',
-    'Odd/Even', 'Anti-Knight', 'Anti-King', 'Non-Consecutive', 'Diagonal', 'Disjoint', 'Irregular', 'Fog of War', 'Other'];
+    'Odd/Even', 'Anti-Knight', 'Anti-King', 'Non-Consecutive', 'Miracle', 'Diagonal', 'Disjoint', 'Irregular', 'Fog of War', 'Other'];
 
   // ---------- decoding ----------
   // Pulls the puzzle id/data out of whatever the user pasted (URL or raw string).
@@ -160,6 +160,29 @@
   }
 
   // ---------- rule type detection ----------
+  // Sentences of the rules that no standard rule explains. Anything left over
+  // marks the puzzle as having an unusual rule ("Other").
+  const RULE_PATTERNS = [
+    /normal sudoku|classic sudoku|standard sudoku|sudoku rules|digits? (from )?1.?(to|-|–).?9|1-9|once (each )?in (every|each)|rows?, columns?|row, column|box|region/,
+    /kropki|dots?\b|circles?\b.*(consecutive|ratio|double|half|differ)|consecutive|ratio|1:2|twice|double|half|differ by (exactly )?1/,
+    /\bx\b|\bv\b|\bxv\b|sum to (10|5|ten|five)|sums? (to )?(10|5)/,
+    /cage/,
+    /diagonal/,
+    /knight|king|miracle/,
+    /thermo|bulb|strictly increase/,
+    /arrow|circle/,
+    /quadruple|four cells/,
+  ];
+  const IGNORE_SENTENCE = /^(for (instance|example)|e\.g\.|i\.e\.|note|good luck|enjoy|have fun|thanks|thank you|hint)|^(\(?not all|all possible)|(may|can|cannot|can't|must not|do not|don't|never) repeat|^rules?:?$|^\W*$|no rules provided|please check the related video/;
+  // Phrases that always mean a non-standard rule, even inside an otherwise familiar sentence.
+  const UNUSUAL_PHRASE = /sum of the other|negative|position sum|tetromino|\bshade|shading|sandwich|palindrome|renban|whisper|parity|entropic|between (the )?(two )?circles|region sum|zipper|skyscraper|x-?sum|fog|indexer|clone|disjoint|modular|nabner|lockout|look-?and-?say|loop|\bslow\b|doublers?|irregular|jigsaw|\bmaze|snake|battle|lits|two-digit/;
+  function unusualRules(text) {
+    const sentences = String(text || '').toLowerCase()
+      .replace(/([.!?])\s+/g, '$1\n').replace(/\s+-\s+/g, '\n').split(/\n+/)
+      .map(s => s.replace(/^[\s\-•*]+/, '').trim()).filter(s => s.length > 3);
+    return sentences.filter(s => UNUSUAL_PHRASE.test(s) || (!IGNORE_SENTENCE.test(s) && !RULE_PATTERNS.some(re => re.test(s))));
+  }
+
   function detectTypes(m, fp) {
     const t = new Set();
     const rules = (m.rules + ' ' + m.title).toLowerCase();
@@ -203,7 +226,7 @@
     if (has(/quadruple/)) t.add('Quadruple');
     if (has(/anti-?knight|knight'?s move/)) t.add('Anti-Knight');
     if (has(/anti-?king|king'?s move/)) t.add('Anti-King');
-    if (has(/non-?consecutive/)) t.add('Non-Consecutive');
+    if (has(/non-?consecutive|adjacent[^.]*(cannot|can't|may not|must not|never)[^.]*consecutive|consecutive digits[^.]*(cannot|can't|may not|must not|never)[^.]*adjacent/)) t.add('Non-Consecutive');
     if (has(/fog/) || m.fog) t.add('Fog of War');
     if (has(/\bodd\b.*\beven\b|grey circle|gray square/) && !t.has('Parity')) t.add('Odd/Even');
     if (has(/disjoint/)) t.add('Disjoint');
@@ -213,7 +236,26 @@
     const offR = Math.min(...m.regions.flat().map(x => x[0])), offC = Math.min(...m.regions.flat().map(x => x[1]));
     const standard = m.regions.every(reg => { const r0 = Math.floor((reg[0][0] - offR) / rh), c0 = Math.floor((reg[0][1] - offC) / rw); return reg.every(([r, c]) => Math.floor((r - offR) / rh) === r0 && Math.floor((c - offC) / rw) === c0); });
     if (!standard) t.add('Irregular');
-    if (!t.size) t.add('Other');
+    // Global constraints stored by SudokuPad (e.g. from f-puzzles checkboxes).
+    const glob = (m.global || []).map(g => String(g).toLowerCase());
+    if (glob.includes('antiknight')) t.add('Anti-Knight');
+    if (glob.includes('antiking')) t.add('Anti-King');
+    if (glob.includes('nonconsecutive')) t.add('Non-Consecutive');
+    // "Full" kropki / XV: every possible dot or X/V is shown (the negative constraint).
+    const neg = (fp && fp.negative) || [];
+    const sentences = rules.split(/[.!?\n]+/);
+    const fullSentence = re => sentences.some(s => !/not all|not every/.test(s) && re.test(s));
+    if (neg.includes('ratio') || neg.includes('difference') || glob.some(g => /^anti(ratio|difference|kropki)$/.test(g)) ||
+        fullSentence(/(all|every) (possible )?((kropki )?dots|pairs[^.]*(consecutive|ratio|double))[^.]*(given|shown|marked)|if there is no dot|no dot between|absence of a dot|without a dot/)) {
+      t.add('Kropki'); t.add('Full Kropki');
+    }
+    if (neg.includes('xv') || glob.includes('antixv') ||
+        fullSentence(/(all|every) (possible )?(x'?s?( and | or |\/)v'?s?|xvs?)\b[^.]*(given|shown|marked)|no x or v|neither an? x nor|absence of an? (x|v)|without an? x/)) {
+      t.add('XV'); t.add('Full XV');
+    }
+    if (/(^|[^\w-])miracle\b/.test(rules) || (t.has('Anti-Knight') && t.has('Anti-King') && t.has('Non-Consecutive'))) t.add('Miracle');
+    m.unusual = unusualRules(m.rules);
+    if (m.unusual.length || !t.size) t.add('Other');
     return TYPE_LIST.filter(x => t.has(x));
   }
 
@@ -226,5 +268,7 @@
     return m;
   }
 
-  window.Format = { TYPE_LIST, importFromInput, decodeData, normalize, modelFor, extractPuzzleString };
+    // True when every rule type is on the allowed list (window.ALLOWED_TYPES).
+  const isAllowed = types => !window.ALLOWED_TYPES || ((types || []).length > 0 && types.every(t => window.ALLOWED_TYPES.includes(t)));
+  window.Format = { isAllowed, unusualRules, TYPE_LIST, importFromInput, decodeData, normalize, modelFor, extractPuzzleString };
 })();

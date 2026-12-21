@@ -19,7 +19,7 @@
 
   function allPuzzles() {
     const seen = new Set(), out = [];
-    const add = (list, origin) => (list || []).forEach(p => { if (!p || !p.data || seen.has(p.id)) return; seen.add(p.id); out.push(Object.assign({ origin }, p)); });
+    const add = (list, origin) => (list || []).forEach(p => { if (!p || !p.data || seen.has(p.id) || !Format.isAllowed(p.types)) return; seen.add(p.id); out.push(Object.assign({ origin }, p)); });
     add(store.imported(), 'imported');
     add(window.LMD_PUZZLES, 'lmd');
     add(window.BUILTIN_PUZZLES, 'builtin');
@@ -78,7 +78,7 @@
     const view = $('#view');
     const list = allPuzzles();
     const authors = [...new Set(list.map(p => p.author).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-    const typesPresent = Format.TYPE_LIST.filter(t => list.some(p => (p.types || []).includes(t)) || FAVOURITE_TYPES.includes(t));
+    const typesPresent = Format.TYPE_LIST.filter(t => (window.ALLOWED_TYPES || Format.TYPE_LIST).includes(t));
     view.className = 'view-library';
     view.innerHTML = `
       <header class="lib-top">
@@ -219,6 +219,7 @@
         </div>
         <div class="flabel">Rule types</div>
         <div class="imp-types"></div>
+        <p class="imp-warn error-text small"></p>
         <div class="row end"><button class="btn primary" data-act="save">Add to library</button></div>
       </div>
       <hr>
@@ -240,11 +241,22 @@
         f('title').value = md.title; f('author').value = md.author;
         if (/logic-masters|sudokupad|f-puzzles|crackingthecryptic/.test(src) && /^https?:/.test(src.trim()) && /logic-masters/.test(src)) f('source').value = src.trim();
         $('.imp-types', m).innerHTML = Format.TYPE_LIST.map(t => `<button class="chip ${md.detectedTypes.includes(t) ? 'on' : ''}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
-        m.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => b.classList.toggle('on')));
+        m.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { b.classList.toggle('on'); checkTypes(); }));
+        checkTypes();
       } catch (e) { console.error(e); msg.textContent = e.message || String(e); msg.className = 'imp-msg error-text'; }
     });
+    // Puzzles outside the allowed rule types can't be added (untick a wrongly detected type to allow it).
+    const chosenTypes = () => [...m.querySelectorAll('[data-t].on')].map(b => b.dataset.t);
+    function checkTypes() {
+      const bad = chosenTypes().filter(t => !(window.ALLOWED_TYPES || []).includes(t));
+      const unusual = (loaded.model.unusual || []).slice(0, 2);
+      $('.imp-warn', m).innerHTML = bad.length
+        ? `Uses rules outside your list: <b>${bad.map(esc).join(', ')}</b>.` + (bad.includes('Other') && unusual.length ? ` Unusual wording: “${unusual.map(esc).join('”, “')}”.` : '') + ' Untick a type if it was detected wrongly.'
+        : '';
+      $('[data-act="save"]', m).disabled = !Format.isAllowed(chosenTypes());
+    }
     $('[data-act="save"]', m).addEventListener('click', () => {
-      if (!loaded) return;
+      if (!loaded || !Format.isAllowed(chosenTypes())) return;
       const f = n => $(`[name="${n}"]`, m).value.trim();
       const entry = {
         id: 'imp-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),

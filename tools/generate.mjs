@@ -170,13 +170,13 @@ const RULES = {
 };
 
 const recipes = [
-  { id: 'sample-kropki-1', title: 'Dotted Warm-up', difficulty: 1, types: ['Kropki'], rules: [RULES.kropkiNeg], extra: 10,
+  { id: 'sample-kropki-1', title: 'Dotted Warm-up', difficulty: 1, types: ['Kropki', 'Full Kropki'], rules: [RULES.kropkiNeg], extra: 10,
     build: s => kropki(s, { negative: true }) },
-  { id: 'sample-kropki-2', title: 'Black and White', difficulty: 3, types: ['Kropki'], rules: [RULES.kropkiNeg], extra: 0,
+  { id: 'sample-kropki-2', title: 'Black and White', difficulty: 3, types: ['Kropki', 'Full Kropki'], rules: [RULES.kropkiNeg], extra: 0,
     build: s => kropki(s, { negative: true }) },
   { id: 'sample-kropki-3', title: 'A Few Good Dots', difficulty: 3, types: ['Kropki'], rules: [RULES.kropki], extra: 2,
     build: s => kropki(s, { negative: false, keep: 0.55 }) },
-  { id: 'sample-xv-1', title: 'Dominoes', difficulty: 2, types: ['XV'], rules: [RULES.xvNeg], extra: 3,
+  { id: 'sample-xv-1', title: 'Dominoes', difficulty: 2, types: ['XV', 'Full XV'], rules: [RULES.xvNeg], extra: 3,
     build: s => xv(s, { negative: true }) },
   { id: 'sample-killer-1', title: 'Cage Match', difficulty: 2, types: ['Killer'], rules: [RULES.killer], extra: 2,
     build: s => killerCages(s, { coverage: 1, minSize: 2, maxSize: 4 }) },

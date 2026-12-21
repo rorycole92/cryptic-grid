@@ -5,7 +5,8 @@ window.BUILTIN_PUZZLES = [
   "title": "Dotted Warm-up",
   "author": "Generated sample",
   "types": [
-   "Kropki"
+   "Kropki",
+   "Full Kropki"
   ],
   "difficulty": 1,
   "rating": null,
@@ -19,7 +20,8 @@ window.BUILTIN_PUZZLES = [
   "title": "Black and White",
   "author": "Generated sample",
   "types": [
-   "Kropki"
+   "Kropki",
+   "Full Kropki"
   ],
   "difficulty": 3,
   "rating": null,
@@ -47,7 +49,8 @@ window.BUILTIN_PUZZLES = [
   "title": "Dominoes",
   "author": "Generated sample",
   "types": [
-   "XV"
+   "XV",
+   "Full XV"
   ],
   "difficulty": 2,
   "rating": null,

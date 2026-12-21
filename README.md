@@ -10,8 +10,15 @@ A local website for solving variant ("cryptic") sudoku, for personal use. No ser
 
 ## What's included
 
-- **16 puzzles by clover** from Logic Masters Deutschland, all rated above 75% with at least 20 solves (`js/puzzles-lmd.js`).
+- **Puzzles by clover** from Logic Masters Deutschland, rated above 75% with at least 20 solves and using only the allowed rule types (`js/puzzles-lmd.js`).
 - **10 generated sample puzzles** (kropki, XV, killer, little killer, thermo, arrow and combinations), each checked by a solver to have exactly one solution (`js/puzzles-builtin.js`). Their difficulty stars are rough estimates.
+
+## Allowed rule types
+
+Only puzzles that use normal sudoku rules plus these rule types are shown or imported (`js/allowed-types.js`):
+Kropki, Full Kropki, XV, Full XV, Killer, Little Killer, Anti-Knight, Anti-King, Non-Consecutive, Miracle, Thermo, Arrow, Quadruple.
+
+"Full" Kropki and XV mean every possible dot or X/V is shown. Puzzles are also left out when their rules contain wording that doesn't belong to one of these types, such as negative digits or unusual cage rules. To try another type, add it to `js/allowed-types.js`.
 
 ## Solving controls
 

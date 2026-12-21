@@ -1,5 +1,7 @@
 // Imports puzzles from logic-masters.de (LMD) for personal solving.
 // Usage: node tools/fetch-lmd.mjs <creator> [<creator> ...] [--min-rating 75] [--min-solves 20]
+//        node tools/fetch-lmd.mjs            (no creators: re-check saved puzzles against the allowed rule types)
+// Only puzzles whose rules are all on js/allowed-types.js are kept.
 // Writes/merges js/puzzles-lmd.js. Puzzle data comes from the SudokuPad / f-puzzles links on each page.
 // Needs network access to logic-masters.de, sudokupad.app and tinyurl.com. Uses curl.
 import { execFileSync } from 'node:child_process';
@@ -9,6 +11,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 globalThis.window = globalThis;
 require('../js/vendor/sudokupad-format.js');
+require('../js/allowed-types.js');
 require('../js/format.js');
 const { Format, SPFormat } = globalThis;
 
@@ -16,7 +19,7 @@ const args = process.argv.slice(2);
 const opt = (name, d) => { const k = args.indexOf(name); if (k < 0) return d; const v = args[k + 1]; args.splice(k, 2); return Number(v); };
 const MIN_RATING = opt('--min-rating', 75), MIN_SOLVES = opt('--min-solves', 20);
 const authors = args;
-if (!authors.length) { console.log('Usage: node tools/fetch-lmd.mjs <creator> [...] [--min-rating 75] [--min-solves 20]'); process.exit(1); }
+console.log('Allowed rule types: ' + globalThis.ALLOWED_TYPES.join(', '));
 
 const UA = 'Mozilla/5.0 (personal puzzle importer)';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -70,6 +73,23 @@ let existing = [];
 if (existsSync(OUT)) { const t = readFileSync(OUT, 'utf8'); const m = t.match(/window\.LMD_PUZZLES = ([\s\S]*);\s*$/); if (m) existing = JSON.parse(m[1]); }
 const byId = new Map(existing.map(p => [p.id, p]));
 
+// Rule types of a puzzle: detected from its data and rules, plus type words in the title.
+// Unusual rules (see Format.unusualRules) add "Other", which is never allowed unless listed.
+function classify(model, title, pageRules) {
+  const types = new Set(model.detectedTypes);
+  if (pageRules && Format.unusualRules(pageRules).length) types.add('Other');
+  const t = title.toLowerCase();
+  [['kropki', 'Kropki'], ['killer', 'Killer'], ['little killer', 'Little Killer'], ['thermo', 'Thermo'], ['arrow', 'Arrow'], ['palindrome', 'Palindrome'],
+   ['quadruple', 'Quadruple'], ['xv', 'XV'], ['sandwich', 'Sandwich'], ['renban', 'Renban'], ['whisper', 'German Whispers'], ['irregular', 'Irregular'], ['jigsaw', 'Irregular']]
+    .forEach(([k, v]) => { if (t.includes(k)) types.add(v); });
+  return Format.TYPE_LIST.filter(x => types.has(x));
+}
+const describe = (types, model, pageRules) => {
+  const bad = types.filter(x => !globalThis.ALLOWED_TYPES.includes(x));
+  const odd = [...(model.unusual || []), ...(pageRules ? Format.unusualRules(pageRules) : [])][0];
+  return bad.join(', ') + (bad.includes('Other') && odd ? ` – "${odd.slice(0, 70)}"` : '');
+};
+
 for (const author of authors) {
   const list = searchAuthor(author).filter(x => x.by.toLowerCase() === author.toLowerCase() || x.by.toLowerCase().startsWith(author.toLowerCase()));
   console.log(`\n${author}: ${list.length} puzzles on LMD`);
@@ -88,22 +108,26 @@ for (const author of authors) {
       } catch (e) { /* try next link */ }
     }
     if (!chosen) { console.log(tag + ' - skipped (no SudokuPad/f-puzzles link that could be read)'); continue; }
-    const types = new Set(chosen.model.detectedTypes);
-    const t = item.title.toLowerCase();
-    [['kropki', 'Kropki'], ['killer', 'Killer'], ['little killer', 'Little Killer'], ['thermo', 'Thermo'], ['arrow', 'Arrow'], ['palindrome', 'Palindrome'], ['quadruple', 'Quadruple'], ['xv', 'XV']]
-      .forEach(([k, v]) => { if (t.includes(k)) types.add(v); });
-    if (types.size > 1) types.delete('Other');
-    const id = 'lmd-' + item.lmdId, prev = byId.get(id);
+    const id = 'lmd-' + item.lmdId;
     const noRules = !chosen.model.rules || /^No rules provided/.test(chosen.model.rules);
+    const types = classify(chosen.model, item.title, noRules ? page.rules : '');
+    if (!Format.isAllowed(types)) { byId.delete(id); console.log(tag + ' - skipped (rules: ' + describe(types, chosen.model, noRules ? page.rules : '') + ')'); continue; }
     byId.set(id, {
-      id, title: item.title, author: item.by.replace(/!$/, ''),
-      types: prev && prev.types ? prev.types : Format.TYPE_LIST.filter(x => types.has(x)), // keeps hand-edited types
+      id, title: item.title, author: item.by.replace(/!$/, ''), types,
       ...(noRules && page.rules ? { rules: page.rules } : {}),
       difficulty: page.difficulty, rating: page.rating, solves: page.solves, published: item.date,
       source: `https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=${item.lmdId}`, data: chosen.data,
     });
-    console.log(tag + ' - imported (' + [...types].join(', ') + ')');
+    console.log(tag + ' - imported (' + types.join(', ') + ')');
   }
+}
+
+// Re-check every saved puzzle against the allowed list (covers earlier imports too).
+for (const [id, p] of byId) {
+  const d = Format.decodeData(p.data); const model = Format.normalize(d.json, d.fpuzzle);
+  const types = classify(model, p.title, p.rules || '');
+  if (!Format.isAllowed(types)) { byId.delete(id); console.log(`  removed ${p.title} (rules: ${describe(types, model, p.rules || '')})`); }
+  else p.types = types;
 }
 
 const all = [...byId.values()];

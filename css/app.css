@@ -231,3 +231,4 @@ input[type=color] { width: 34px; height: 28px; border: 0; padding: 0; background
   .sw-named { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sw-row { grid-template-columns: 1fr; gap: 2px; }
 }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
