@@ -112,7 +112,7 @@
           </div>
         </aside>
       </div>`;
-    root.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => { G.mode = b.dataset.mode; refreshControls(); }));
+    root.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => chooseMode(b.dataset.mode)));
     root.querySelectorAll('.key[data-digit]').forEach(b => b.addEventListener('click', () => input(+b.dataset.digit)));
     root.querySelector('[data-act="delete"]').addEventListener('click', () => del());
     root.querySelector('[data-act="undo"]').addEventListener('click', undo);
@@ -166,6 +166,17 @@
     const r0 = Math.floor(sel[0] / cols), c0 = sel[0] % cols;
     if (sel.every(i => Math.floor(i / cols) === r0) || sel.every(i => i % cols === c0)) return 'centre';
     return 'centre';
+  }
+
+  // Picking Smart while already in Smart cycles its choice for the current selection:
+  // Normal -> Corner -> Centre -> Normal. Selecting other cells goes back to the automatic choice.
+  const SMART_CYCLE = ['normal', 'corner', 'centre'];
+  function chooseMode(m) {
+    if (m === 'smart' && G.mode === 'smart' && !G.tempMode && G.selected.size) {
+      const cur = SMART_CYCLE.indexOf(smartResolve());
+      G.smartLocked = SMART_CYCLE[(cur + 1) % SMART_CYCLE.length];
+    } else G.mode = m;
+    refreshControls();
   }
 
   function effectiveMode() {
@@ -334,8 +345,13 @@
     const keys = G.root.querySelector('.keys');
     keys.className = 'keys km-' + resolved;
     const pal = Settings.get().palette;
+    // A digit placed in every row (e.g. all nine 5s) darkens its key.
+    const placed = new Array(10).fill(0);
+    G.cells.forEach((c, i) => { const v = +(G.model.givens[i] || c.v) || 0; if (v && G.model.playable[i]) placed[v]++; });
+    const need = G.model.size;
     G.root.querySelectorAll('.key[data-digit]').forEach(b => {
       const k = +b.dataset.digit - 1;
+      b.classList.toggle('done', !!need && resolved !== 'colour' && placed[k + 1] >= need);
       b.querySelector('.kc').style.background = resolved === 'colour' ? Settings.cssSwatch(pal[k]) : '';
     });
     renderCageHelp();
@@ -492,7 +508,7 @@
     if (k === 'Backspace' || k === 'Delete') { e.preventDefault(); return del(); }
     if (k === 'Escape') { G.selected.clear(); return selectionChanged(); }
     const modeKeys = { z: 'normal', x: 'corner', c: 'centre', v: 'colour', b: 'smart' };
-    if (!ctrl && modeKeys[k.toLowerCase()]) { G.mode = modeKeys[k.toLowerCase()]; return refreshControls(); }
+    if (!ctrl && modeKeys[k.toLowerCase()]) return chooseMode(modeKeys[k.toLowerCase()]);
     if (k === ' ' || k === 'Tab') {
       e.preventDefault();
       G.mode = MODES[(MODES.indexOf(G.mode) + (e.shiftKey ? MODES.length - 1 : 1)) % MODES.length];
