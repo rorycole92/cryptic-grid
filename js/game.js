@@ -222,8 +222,27 @@
         const arr = G.cells[i][key];
         G.cells[i][key] = all ? arr.filter(x => x !== d) : (arr.includes(d) ? arr : [...arr, d].sort((a, b) => a - b));
       });
+      if (key === 'centre' && G.mode === 'smart' && !G.tempMode) tidyCorners(targets);
     }
     commit(before);
+  }
+
+  // Smart mode: once a digit's centre marks in a box sit in exactly the cells where it was
+  // corner-marked, the corner marks say nothing new, so they are removed.
+  function tidyCorners(cells) {
+    const { regionOf, playable } = G.model;
+    new Set(cells.map(i => regionOf[i])).forEach(reg => {
+      if (reg === undefined || reg < 0) return;
+      const box = [];
+      for (let j = 0; j < G.cells.length; j++) if (playable[j] && regionOf[j] === reg && !G.cells[j].v && !G.model.givens[j]) box.push(j);
+      for (let d = 1; d <= 9; d++) {
+        const corner = box.filter(j => G.cells[j].corner.includes(d));
+        if (!corner.length) continue;
+        const centre = box.filter(j => G.cells[j].centre.includes(d));
+        if (centre.length === corner.length && centre.every(j => corner.includes(j)))
+          corner.forEach(j => { G.cells[j].corner = G.cells[j].corner.filter(x => x !== d); });
+      }
+    });
   }
 
   function clearPencilFromPeers(cells, d) {

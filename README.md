@@ -34,6 +34,7 @@ Kropki, Full Kropki, XV, Full XV, Killer, Little Killer, Anti-Knight, Anti-King,
   - several cells in one row or column → centre
   - anything else → centre
   - press Smart (or B) again to step through Normal → Corner → Centre for the current selection; selecting other cells goes back to the automatic choice
+  - when Smart adds centre marks and a digit's centre marks in a box sit in exactly the cells where that digit is corner-marked, those corner marks are removed
 - If a digit repeats in a row, column or box, the clashing cells glow soft red (can be turned off in Settings).
 - **Cage combinations:** when every selected cell is inside one killer cage, a panel lists the digit combinations that make its total (beside the grid on a computer, below the keypad on a phone). Tap a combination to shade it as not possible; tap again to undo. Shading is saved with your progress.
 - When a digit has been placed nine times (one per row), its key darkens.
