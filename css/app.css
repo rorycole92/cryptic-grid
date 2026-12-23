@@ -234,6 +234,10 @@ input[type=color] { width: 34px; height: 28px; border: 0; padding: 0; background
 .ch-head .muted { font-size: 12px; flex: 1; }
 .ch-list { display: flex; flex-wrap: wrap; gap: 6px; max-height: 190px; overflow-y: auto; }
 .combo { font: 600 15px var(--font); letter-spacing: 1px; padding: 6px 10px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 10%, var(--panel)); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); color: var(--text); }
+.ch-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ch-sum .plus { color: var(--muted); font-weight: 600; }
+.combo.total { background: var(--accent); color: var(--accent-text, #fff); border-color: transparent; }
+.ch-note { margin: 8px 0 0; }
 .combo.out { background: color-mix(in srgb, var(--text) 78%, var(--panel)); color: color-mix(in srgb, var(--panel) 55%, transparent); border-color: transparent; text-decoration: line-through; }
 /* shading-colour picker */
 .pal-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }

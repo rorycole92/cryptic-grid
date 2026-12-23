@@ -404,10 +404,34 @@
     });
     return best;
   }
+  // Selection touching two or more killer cages with totals: show the cages' combined total.
+  function renderCageSum(box) {
+    const sel = [...G.selected];
+    if (sel.length < 2) return false;
+    const ks = new Set();
+    sel.forEach(i => (G.cageOf.get(i) || []).forEach(k => { if (/^\d+$/.test(String(G.model.cages[k].value || '').trim())) ks.add(k); }));
+    if (ks.size < 2) return false;
+    const cages = [...ks].map(k => G.model.cages[k]);
+    const total = cages.reduce((t, cg) => t + +String(cg.value).trim(), 0);
+    const cageCells = new Set(); cages.forEach(cg => cg.cells.forEach(([r, c]) => cageCells.add(r * G.model.cols + c)));
+    const inside = sel.filter(i => cageCells.has(i)).length, outside = sel.length - inside;
+    const exact = inside === cageCells.size && !outside;
+    const note = exact ? `Selection covers these ${cages.length} cages exactly (${cageCells.size} cells).`
+      : `Selection: ${inside} of the ${cageCells.size} cells in these cages${outside ? `, plus ${outside} cell${outside === 1 ? '' : 's'} outside them` : ''}.`;
+    const key = 'sum|' + [...ks].sort((a, b) => a - b).join(',') + '|' + inside + '|' + outside;
+    box.hidden = false;
+    if (box.dataset.key === key) return true;
+    box.dataset.key = key;
+    box.innerHTML = `<div class="ch-head"><b>Cages total ${total}</b><span class="muted">${cages.length} cages</span></div>
+      <div class="ch-sum">${cages.map(cg => `<span class="combo">${esc(String(cg.value).trim())}</span>`).join('<span class="plus">+</span>')}<span class="plus">=</span><span class="combo total">${total}</span></div>
+      <p class="muted small ch-note">${note}</p>`;
+    return true;
+  }
+
   function renderCageHelp() {
     const box = G.root.querySelector('.cage-help');
     const k = Settings.get().cageHelper === false ? -1 : selectedCage();
-    if (k < 0) { box.hidden = true; box.dataset.key = ''; return; }
+    if (k < 0) { if (Settings.get().cageHelper === false || !renderCageSum(box)) { box.hidden = true; box.dataset.key = ''; } return; }
     const cg = G.model.cages[k], total = +String(cg.value).trim(), n = cg.cells.length;
     const combos = n <= 9 ? cageCombos(n, total, Math.min(9, G.model.size)) : [];
     const out = G.cageOut[k] || [];
