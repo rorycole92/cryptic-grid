@@ -148,7 +148,7 @@
 
   // Smart mode is decided when the selection changes, so typing several pencil
   // marks into a freshly selected empty cell keeps going into the centre.
-  function selectionChanged() { G.smartLocked = computeSmart(); recompute(false); }
+  function selectionChanged() { if (G.selected.size) G.keyHighlight = 0; G.smartLocked = computeSmart(); recompute(false); }
   function smartResolve() { return G.smartLocked || computeSmart(); }
   function computeSmart() {
     const sel = [...G.selected];
@@ -194,7 +194,9 @@
   }
 
   function input(d) {
-    if (!G || !G.selected.size) return;
+    if (!G) return;
+    // No cells selected: the number shows where that digit is (press it again to turn off).
+    if (!G.selected.size) { G.keyHighlight = G.keyHighlight === d ? 0 : d; recompute(false); return; }
     const mode = effectiveMode();
     const before = snapshot();
     const giv = G.model.givens;
@@ -341,7 +343,7 @@
   function recompute(checkDone = true) {
     G.errors = Settings.get().showErrors ? computeErrors() : new Set();
     const st = Settings.get();
-    let highlightDigit = 0, peers = null;
+    let highlightDigit = !G.selected.size && st.highlightSame ? G.keyHighlight || 0 : 0, peers = null;
     if (G.selected.size === 1) {
       const i = [...G.selected][0];
       if (st.highlightSame) highlightDigit = G.model.givens[i] || G.cells[i].v;
@@ -370,6 +372,7 @@
     const need = G.model.size;
     G.root.querySelectorAll('.key[data-digit]').forEach(b => {
       const k = +b.dataset.digit - 1;
+      b.classList.toggle('hl', !G.selected.size && G.keyHighlight === k + 1 && resolved !== 'colour');
       b.classList.toggle('done', !!need && resolved !== 'colour' && placed[k + 1] >= need);
       b.querySelector('.kc').style.background = resolved === 'colour' ? Settings.cssSwatch(pal[k]) : '';
     });

@@ -38,7 +38,7 @@ Kropki, Full Kropki, XV, Full XV, Killer, Little Killer, Anti-Knight, Anti-King,
 - If a digit repeats in a row, column or box, the clashing cells glow soft red (can be turned off in Settings).
 - **Cage combinations:** when every selected cell is inside one killer cage, a panel lists the digit combinations that make its total (beside the grid on a computer, below the keypad on a phone). Tap a combination to shade it as not possible; tap again to undo. Shading is saved with your progress. Select cells across two or more cages to see the cages' combined total instead.
 - When a digit has been placed nine times (one per row), its key darkens.
-- Select a cell with a digit to see where else that digit is: placed copies glow green, cells with it as a corner or centre mark glow teal.
+- Select a cell with a digit to see where else that digit is: placed copies glow green, cells with it as a corner or centre mark glow teal. With nothing selected, tap a number key to show the same glow for that digit (tap again to turn it off).
 - Digits are centred by their actual shape, and Settings has seven digit fonts (Standard, Rounded, Serif, Classic, Geometric, Typewriter, Handwritten).
 - Placing a digit removes the corner and centre marks it rules out in its row, column and box (can be turned off in Settings).
 - Corner marks skip any spot covered by a clue (cage totals, quadruple circles, kropki dots, X/V and other clue text), and kropki dots keep their real black and white colours in dark themes.

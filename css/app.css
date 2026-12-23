@@ -109,6 +109,7 @@ a { color: var(--accent); }
 .key { aspect-ratio: 1; border: 0; border-radius: 10px; background: var(--panel); box-shadow: var(--shadow); font-size: 28px; position: relative; display: grid; place-items: center; color: var(--text); overflow: hidden; }
 .key:active { transform: scale(.96); }
 .key:disabled { opacity: .3; }
+.key.hl { box-shadow: 0 0 0 3px var(--hl-same) inset, var(--shadow); }
 .key.done { background: color-mix(in srgb, var(--text) 55%, var(--panel)); box-shadow: none; }
 .key.done .kd { color: var(--panel); opacity: .85; }
 .theme-dark .key.done { background: color-mix(in srgb, #000 55%, var(--panel)); }
